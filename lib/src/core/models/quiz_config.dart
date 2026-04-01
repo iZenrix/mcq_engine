@@ -1,0 +1,75 @@
+import 'package:meta/meta.dart';
+
+/// Runtime behavior configuration for quiz processing.
+@immutable
+class QuizConfig {
+  /// Creates a new [QuizConfig].
+  const QuizConfig({
+    this.shuffleQuestions = false,
+    this.shuffleOptions = false,
+    this.seed,
+  });
+
+  /// Whether question order should be randomized.
+  final bool shuffleQuestions;
+
+  /// Whether option order inside each question should be randomized.
+  final bool shuffleOptions;
+
+  /// Optional deterministic random seed.
+  final int? seed;
+
+  QuizConfig copyWith({
+    bool? shuffleQuestions,
+    bool? shuffleOptions,
+    Object? seed = _sentinel,
+  }) {
+    return QuizConfig(
+      shuffleQuestions: shuffleQuestions ?? this.shuffleQuestions,
+      shuffleOptions: shuffleOptions ?? this.shuffleOptions,
+      seed: identical(seed, _sentinel) ? this.seed : seed as int?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'shuffle_questions': shuffleQuestions,
+      'shuffle_options': shuffleOptions,
+      'seed': seed,
+    };
+  }
+
+  factory QuizConfig.fromJson(Map<String, dynamic> json) {
+    return QuizConfig(
+      shuffleQuestions: json['shuffle_questions'] == true,
+      shuffleOptions: json['shuffle_options'] == true,
+      seed: (json['seed'] as num?)?.toInt(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    return other is QuizConfig &&
+        other.shuffleQuestions == shuffleQuestions &&
+        other.shuffleOptions == shuffleOptions &&
+        other.seed == seed;
+  }
+
+  @override
+  int get hashCode => Object.hash(shuffleQuestions, shuffleOptions, seed);
+
+  @override
+  String toString() {
+    return 'QuizConfig('
+        'shuffleQuestions: $shuffleQuestions, '
+        'shuffleOptions: $shuffleOptions, '
+        'seed: $seed'
+        ')';
+  }
+}
+
+const Object _sentinel = Object();
