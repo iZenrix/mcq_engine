@@ -9,6 +9,17 @@ class UserAnswer {
     required Set<String> selectedOptionIds,
   }) : selectedOptionIds = Set<String>.unmodifiable(selectedOptionIds);
 
+  /// Creates a [UserAnswer] from JSON.
+  factory UserAnswer.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawIds =
+        (json['selected_option_ids'] as List<dynamic>? ?? <dynamic>[]);
+
+    return UserAnswer(
+      questionId: (json['question_id'] ?? '').toString(),
+      selectedOptionIds: rawIds.map((dynamic e) => e.toString()).toSet(),
+    );
+  }
+
   /// The target question ID.
   final String questionId;
 
@@ -34,17 +45,6 @@ class UserAnswer {
     };
   }
 
-  /// Creates a [UserAnswer] from JSON.
-  factory UserAnswer.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawIds =
-    (json['selected_option_ids'] as List<dynamic>? ?? <dynamic>[]);
-
-    return UserAnswer(
-      questionId: (json['question_id'] ?? '').toString(),
-      selectedOptionIds: rawIds.map((dynamic e) => e.toString()).toSet(),
-    );
-  }
-
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
@@ -57,7 +57,8 @@ class UserAnswer {
   }
 
   @override
-  int get hashCode => Object.hash(questionId, Object.hashAll(selectedOptionIds));
+  int get hashCode =>
+      Object.hash(questionId, Object.hashAll(selectedOptionIds));
 
   @override
   String toString() {

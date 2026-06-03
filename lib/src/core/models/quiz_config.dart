@@ -10,6 +10,14 @@ class QuizConfig {
     this.seed,
   });
 
+  factory QuizConfig.fromJson(Map<String, dynamic> json) {
+    return QuizConfig(
+      shuffleQuestions: json['shuffle_questions'] == true,
+      shuffleOptions: json['shuffle_options'] == true,
+      seed: (json['seed'] as num?)?.toInt(),
+    );
+  }
+
   /// Whether question order should be randomized.
   final bool shuffleQuestions;
 
@@ -37,14 +45,6 @@ class QuizConfig {
       'shuffle_options': shuffleOptions,
       'seed': seed,
     };
-  }
-
-  factory QuizConfig.fromJson(Map<String, dynamic> json) {
-    return QuizConfig(
-      shuffleQuestions: json['shuffle_questions'] == true,
-      shuffleOptions: json['shuffle_options'] == true,
-      seed: (json['seed'] as num?)?.toInt(),
-    );
   }
 
   @override

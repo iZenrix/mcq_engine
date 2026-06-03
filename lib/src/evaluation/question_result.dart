@@ -15,6 +15,24 @@ class QuestionResult {
   })  : selectedOptionIds = Set<String>.unmodifiable(selectedOptionIds),
         correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
 
+  /// Creates a [QuestionResult] from JSON.
+  factory QuestionResult.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawSelected =
+        (json['selected_option_ids'] as List<dynamic>? ?? <dynamic>[]);
+    final List<dynamic> rawCorrect =
+        (json['correct_option_ids'] as List<dynamic>? ?? <dynamic>[]);
+
+    return QuestionResult(
+      questionId: (json['question_id'] ?? '').toString(),
+      isCorrect: json['is_correct'] == true,
+      isAnswered: json['is_answered'] == true,
+      selectedOptionIds: rawSelected.map((dynamic e) => e.toString()).toSet(),
+      correctOptionIds: rawCorrect.map((dynamic e) => e.toString()).toSet(),
+      score: (json['score'] as num?)?.toDouble() ?? 0,
+      maxScore: (json['max_score'] as num?)?.toDouble() ?? 1,
+    );
+  }
+
   /// The evaluated question ID.
   final String questionId;
 
@@ -71,24 +89,6 @@ class QuestionResult {
       'score': score,
       'max_score': maxScore,
     };
-  }
-
-  /// Creates a [QuestionResult] from JSON.
-  factory QuestionResult.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawSelected =
-    (json['selected_option_ids'] as List<dynamic>? ?? <dynamic>[]);
-    final List<dynamic> rawCorrect =
-    (json['correct_option_ids'] as List<dynamic>? ?? <dynamic>[]);
-
-    return QuestionResult(
-      questionId: (json['question_id'] ?? '').toString(),
-      isCorrect: json['is_correct'] == true,
-      isAnswered: json['is_answered'] == true,
-      selectedOptionIds: rawSelected.map((dynamic e) => e.toString()).toSet(),
-      correctOptionIds: rawCorrect.map((dynamic e) => e.toString()).toSet(),
-      score: (json['score'] as num?)?.toDouble() ?? 0,
-      maxScore: (json['max_score'] as num?)?.toDouble() ?? 1,
-    );
   }
 
   @override

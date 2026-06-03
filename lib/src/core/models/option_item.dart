@@ -9,6 +9,14 @@ class OptionItem {
     required this.text,
   });
 
+  /// Creates an [OptionItem] from JSON.
+  factory OptionItem.fromJson(Map<String, dynamic> json) {
+    return OptionItem(
+      id: (json['id'] ?? '').toString(),
+      text: (json['text'] ?? '').toString(),
+    );
+  }
+
   /// Unique option identifier.
   final String id;
 
@@ -32,14 +40,6 @@ class OptionItem {
       'id': id,
       'text': text,
     };
-  }
-
-  /// Creates an [OptionItem] from JSON.
-  factory OptionItem.fromJson(Map<String, dynamic> json) {
-    return OptionItem(
-      id: (json['id'] ?? '').toString(),
-      text: (json['text'] ?? '').toString(),
-    );
   }
 
   @override

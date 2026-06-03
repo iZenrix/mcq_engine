@@ -17,6 +17,23 @@ class QuizAttemptSummary {
     required this.submittedAt,
   });
 
+  factory QuizAttemptSummary.fromJson(Map<String, dynamic> json) {
+    return QuizAttemptSummary(
+      attemptId: (json['attempt_id'] ?? '').toString(),
+      quizId: (json['quiz_id'] ?? '').toString(),
+      totalQuestions: (json['total_questions'] as num?)?.toInt() ?? 0,
+      answeredCount: (json['answered_count'] as num?)?.toInt() ?? 0,
+      unansweredCount: (json['unanswered_count'] as num?)?.toInt() ?? 0,
+      correctCount: (json['correct_count'] as num?)?.toInt() ?? 0,
+      wrongCount: (json['wrong_count'] as num?)?.toInt() ?? 0,
+      totalScore: (json['total_score'] as num?)?.toDouble() ?? 0,
+      maxScore: (json['max_score'] as num?)?.toDouble() ?? 0,
+      submittedAt: DateTime.parse(
+        (json['submitted_at'] ?? DateTime.now().toIso8601String()).toString(),
+      ),
+    );
+  }
+
   /// Attempt identifier.
   final String attemptId;
 
@@ -95,23 +112,6 @@ class QuizAttemptSummary {
       'submitted_at': submittedAt.toIso8601String(),
       'percentage': percentage,
     };
-  }
-
-  factory QuizAttemptSummary.fromJson(Map<String, dynamic> json) {
-    return QuizAttemptSummary(
-      attemptId: (json['attempt_id'] ?? '').toString(),
-      quizId: (json['quiz_id'] ?? '').toString(),
-      totalQuestions: (json['total_questions'] as num?)?.toInt() ?? 0,
-      answeredCount: (json['answered_count'] as num?)?.toInt() ?? 0,
-      unansweredCount: (json['unanswered_count'] as num?)?.toInt() ?? 0,
-      correctCount: (json['correct_count'] as num?)?.toInt() ?? 0,
-      wrongCount: (json['wrong_count'] as num?)?.toInt() ?? 0,
-      totalScore: (json['total_score'] as num?)?.toDouble() ?? 0,
-      maxScore: (json['max_score'] as num?)?.toDouble() ?? 0,
-      submittedAt: DateTime.parse(
-        (json['submitted_at'] ?? DateTime.now().toIso8601String()).toString(),
-      ),
-    );
   }
 
   @override

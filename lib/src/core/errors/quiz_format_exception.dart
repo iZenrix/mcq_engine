@@ -1,4 +1,3 @@
-
 import '../validators/quiz_validation_issue.dart';
 
 /// Thrown when quiz data is structurally invalid.

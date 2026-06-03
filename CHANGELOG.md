@@ -1,14 +1,9 @@
-# mcq_engine
+# Changelog
 
-A Dart-first package for parsing, validating, and evaluating multiple choice quizzes from JSON or Markdown.
+## 0.1.0
 
-## Features
-- Canonical internal quiz model
-- Quiz validation
-- Quiz evaluation
-- JSON parsing
-- Markdown parsing
-- Flutter-friendly architecture
-
-## Status
-Early development: Stage 1 scaffold completed.
+- Initial release with immutable quiz models and validation.
+- Added JSON and Markdown quiz parsers.
+- Added exact-match and partial-credit evaluation.
+- Added deterministic quiz randomization helpers.
+- Added quiz attempt serialization models and helpers.

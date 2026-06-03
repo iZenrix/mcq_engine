@@ -14,6 +14,28 @@ class Quiz {
     this.metadata = const <String, dynamic>{},
   }) : questions = List<Question>.unmodifiable(questions);
 
+  /// Creates a [Quiz] from JSON.
+  factory Quiz.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawQuestions =
+        (json['questions'] as List<dynamic>? ?? <dynamic>[]);
+
+    return Quiz(
+      id: json['id']?.toString(),
+      title: json['title']?.toString(),
+      description: json['description']?.toString(),
+      questions: rawQuestions
+          .map(
+            (dynamic item) => Question.fromJson(
+              (item as Map<Object?, Object?>).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
+      metadata:
+          (json['metadata'] as Map<Object?, Object?>? ?? <Object?, Object?>{})
+              .cast<String, dynamic>(),
+    );
+  }
+
   /// Optional quiz identifier.
   final String? id;
 
@@ -57,28 +79,6 @@ class Quiz {
       'questions': questions.map((Question q) => q.toJson()).toList(),
       'metadata': metadata,
     };
-  }
-
-  /// Creates a [Quiz] from JSON.
-  factory Quiz.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawQuestions =
-    (json['questions'] as List<dynamic>? ?? <dynamic>[]);
-
-    return Quiz(
-      id: json['id']?.toString(),
-      title: json['title']?.toString(),
-      description: json['description']?.toString(),
-      questions: rawQuestions
-          .map(
-            (dynamic item) => Question.fromJson(
-          (item as Map<Object?, Object?>).cast<String, dynamic>(),
-        ),
-      )
-          .toList(),
-      metadata: (json['metadata'] as Map<Object?, Object?>? ??
-          <Object?, Object?>{})
-          .cast<String, dynamic>(),
-    );
   }
 
   @override

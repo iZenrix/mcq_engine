@@ -76,7 +76,8 @@ void main() {
         config: config,
       );
 
-      final Question q1 = result.questions.firstWhere((Question q) => q.id == 'q1');
+      final Question q1 =
+          result.questions.firstWhere((Question q) => q.id == 'q1');
       expect(q1.correctOptionIds, <String>{'b'});
     });
 

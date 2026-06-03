@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:mcq_engine/mcq_engine.dart';
 
 void main() {

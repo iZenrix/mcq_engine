@@ -46,7 +46,9 @@ void main() {
       final List<QuizValidationIssue> issues = validator.validate(quiz);
 
       expect(
-        issues.any((QuizValidationIssue issue) => issue.code == 'question.id.duplicate'),
+        issues.any(
+          (QuizValidationIssue issue) => issue.code == 'question.id.duplicate',
+        ),
         isTrue,
       );
     });
@@ -71,8 +73,8 @@ void main() {
 
       expect(
         issues.any(
-              (QuizValidationIssue issue) =>
-          issue.code == 'question.single_choice.invalid_correct_count',
+          (QuizValidationIssue issue) =>
+              issue.code == 'question.single_choice.invalid_correct_count',
         ),
         isTrue,
       );
@@ -97,7 +99,9 @@ void main() {
       final List<QuizValidationIssue> issues = validator.validate(quiz);
 
       expect(
-        issues.any((QuizValidationIssue issue) => issue.code == 'option.id.duplicate'),
+        issues.any(
+          (QuizValidationIssue issue) => issue.code == 'option.id.duplicate',
+        ),
         isTrue,
       );
     });
@@ -118,7 +122,7 @@ void main() {
       );
 
       expect(
-            () => validator.validateOrThrow(quiz),
+        () => validator.validateOrThrow(quiz),
         throwsA(isA<QuizFormatException>()),
       );
     });

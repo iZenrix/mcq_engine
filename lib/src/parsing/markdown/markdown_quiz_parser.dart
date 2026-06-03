@@ -22,10 +22,8 @@ class MarkdownQuizParser {
   /// Parses a quiz from markdown content.
   Quiz parse(String source) {
     try {
-      final List<String> lines = source
-          .replaceAll('\r\n', '\n')
-          .replaceAll('\r', '\n')
-          .split('\n');
+      final List<String> lines =
+          source.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
 
       String? title;
       String? description;
@@ -199,7 +197,8 @@ class MarkdownQuizParser {
 
     if (match == null) {
       throw QuizFormatException(
-        message: 'Invalid option format: "$line". Expected - [ ] text or - [x] text.',
+        message:
+            'Invalid option format: "$line". Expected - [ ] text or - [x] text.',
       );
     }
 

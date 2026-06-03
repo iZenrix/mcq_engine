@@ -1,5 +1,3 @@
-import 'dart:collection';
-
 import 'package:meta/meta.dart';
 
 import '../enums/question_type.dart';
@@ -18,6 +16,32 @@ class Question {
     this.explanation,
   })  : options = List<OptionItem>.unmodifiable(options),
         correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
+
+  /// Creates a [Question] from JSON.
+  factory Question.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawOptions =
+        (json['options'] as List<dynamic>? ?? <dynamic>[]);
+
+    final List<OptionItem> parsedOptions = rawOptions
+        .map(
+          (dynamic item) => OptionItem.fromJson(
+            (item as Map<Object?, Object?>).cast<String, dynamic>(),
+          ),
+        )
+        .toList();
+
+    final List<dynamic> rawCorrectIds =
+        (json['correct_option_ids'] as List<dynamic>? ?? <dynamic>[]);
+
+    return Question(
+      id: (json['id'] ?? '').toString(),
+      type: _parseQuestionType((json['type'] ?? '').toString()),
+      text: (json['text'] ?? '').toString(),
+      options: parsedOptions,
+      correctOptionIds: rawCorrectIds.map((dynamic e) => e.toString()).toSet(),
+      explanation: json['explanation']?.toString(),
+    );
+  }
 
   /// Unique question identifier.
   final String id;
@@ -68,32 +92,6 @@ class Question {
       'correct_option_ids': correctOptionIds.toList(),
       'explanation': explanation,
     };
-  }
-
-  /// Creates a [Question] from JSON.
-  factory Question.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawOptions =
-    (json['options'] as List<dynamic>? ?? <dynamic>[]);
-
-    final List<OptionItem> parsedOptions = rawOptions
-        .map(
-          (dynamic item) => OptionItem.fromJson(
-        (item as Map<Object?, Object?>).cast<String, dynamic>(),
-      ),
-    )
-        .toList();
-
-    final List<dynamic> rawCorrectIds =
-    (json['correct_option_ids'] as List<dynamic>? ?? <dynamic>[]);
-
-    return Question(
-      id: (json['id'] ?? '').toString(),
-      type: _parseQuestionType((json['type'] ?? '').toString()),
-      text: (json['text'] ?? '').toString(),
-      options: parsedOptions,
-      correctOptionIds: rawCorrectIds.map((dynamic e) => e.toString()).toSet(),
-      explanation: json['explanation']?.toString(),
-    );
   }
 
   static QuestionType _parseQuestionType(String value) {

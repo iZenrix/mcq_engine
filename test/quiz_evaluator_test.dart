@@ -136,7 +136,7 @@ void main() {
       );
 
       expect(
-            () => evaluator.evaluate(
+        () => evaluator.evaluate(
           quiz: invalidQuiz,
           answers: const <UserAnswer>[],
         ),

@@ -19,9 +19,7 @@ class QuizRandomizer {
       return quiz;
     }
 
-    final Random random = config.seed == null
-        ? Random()
-        : Random(config.seed);
+    final Random random = config.seed == null ? Random() : Random(config.seed);
 
     List<Question> questions = List<Question>.from(quiz.questions);
 
@@ -29,10 +27,10 @@ class QuizRandomizer {
       questions = questions
           .map(
             (Question question) => _shuffleQuestionOptions(
-          question: question,
-          random: random,
-        ),
-      )
+              question: question,
+              random: random,
+            ),
+          )
           .toList();
     }
 

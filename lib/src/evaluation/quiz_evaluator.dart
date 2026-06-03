@@ -58,11 +58,11 @@ class QuizEvaluator {
     final int wrongCount = answeredCount - correctCount;
     final double totalScore = results.fold<double>(
       0,
-          (double sum, QuestionResult result) => sum + result.score,
+      (double sum, QuestionResult result) => sum + result.score,
     );
     final double maxScore = results.fold<double>(
       0,
-          (double sum, QuestionResult result) => sum + result.maxScore,
+      (double sum, QuestionResult result) => sum + result.maxScore,
     );
 
     return EvaluationResult(
@@ -128,7 +128,8 @@ class QuizEvaluator {
 
     final Set<String> correct = question.correctOptionIds;
     final int matchedCorrect = selected.where(correct.contains).length;
-    final int incorrectSelected = selected.where((String id) => !correct.contains(id)).length;
+    final int incorrectSelected =
+        selected.where((String id) => !correct.contains(id)).length;
 
     double rawScore = 0;
     if (correct.isNotEmpty) {

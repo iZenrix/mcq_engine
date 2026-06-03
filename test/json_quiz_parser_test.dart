@@ -60,7 +60,7 @@ void main() {
       const String source = '{"title": "Broken Quiz",';
 
       expect(
-            () => parser.parseString(source),
+        () => parser.parseString(source),
         throwsA(isA<QuizFormatException>()),
       );
     });
@@ -69,10 +69,10 @@ void main() {
       const String source = '[1, 2, 3]';
 
       expect(
-            () => parser.parseString(source),
+        () => parser.parseString(source),
         throwsA(
           isA<QuizFormatException>().having(
-                (QuizFormatException e) => e.message,
+            (QuizFormatException e) => e.message,
             'message',
             contains('root must be an object'),
           ),
@@ -97,7 +97,7 @@ void main() {
       };
 
       expect(
-            () => parser.parseMap(data),
+        () => parser.parseMap(data),
         throwsA(isA<QuizFormatException>()),
       );
     });

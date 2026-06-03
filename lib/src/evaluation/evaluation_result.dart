@@ -17,6 +17,29 @@ class EvaluationResult {
     required this.maxScore,
   }) : questionResults = List<QuestionResult>.unmodifiable(questionResults);
 
+  /// Creates an [EvaluationResult] from JSON.
+  factory EvaluationResult.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawResults =
+        (json['question_results'] as List<dynamic>? ?? <dynamic>[]);
+
+    return EvaluationResult(
+      questionResults: rawResults
+          .map(
+            (dynamic item) => QuestionResult.fromJson(
+              (item as Map<Object?, Object?>).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
+      totalQuestions: (json['total_questions'] as num?)?.toInt() ?? 0,
+      answeredCount: (json['answered_count'] as num?)?.toInt() ?? 0,
+      unansweredCount: (json['unanswered_count'] as num?)?.toInt() ?? 0,
+      correctCount: (json['correct_count'] as num?)?.toInt() ?? 0,
+      wrongCount: (json['wrong_count'] as num?)?.toInt() ?? 0,
+      totalScore: (json['total_score'] as num?)?.toDouble() ?? 0,
+      maxScore: (json['max_score'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
   /// Per-question evaluation results.
   final List<QuestionResult> questionResults;
 
@@ -79,7 +102,7 @@ class EvaluationResult {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'question_results':
-      questionResults.map((QuestionResult item) => item.toJson()).toList(),
+          questionResults.map((QuestionResult item) => item.toJson()).toList(),
       'total_questions': totalQuestions,
       'answered_count': answeredCount,
       'unanswered_count': unansweredCount,
@@ -90,29 +113,6 @@ class EvaluationResult {
       'score_ratio': scoreRatio,
       'percentage': percentage,
     };
-  }
-
-  /// Creates an [EvaluationResult] from JSON.
-  factory EvaluationResult.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawResults =
-    (json['question_results'] as List<dynamic>? ?? <dynamic>[]);
-
-    return EvaluationResult(
-      questionResults: rawResults
-          .map(
-            (dynamic item) => QuestionResult.fromJson(
-          (item as Map<Object?, Object?>).cast<String, dynamic>(),
-        ),
-      )
-          .toList(),
-      totalQuestions: (json['total_questions'] as num?)?.toInt() ?? 0,
-      answeredCount: (json['answered_count'] as num?)?.toInt() ?? 0,
-      unansweredCount: (json['unanswered_count'] as num?)?.toInt() ?? 0,
-      correctCount: (json['correct_count'] as num?)?.toInt() ?? 0,
-      wrongCount: (json['wrong_count'] as num?)?.toInt() ?? 0,
-      totalScore: (json['total_score'] as num?)?.toDouble() ?? 0,
-      maxScore: (json['max_score'] as num?)?.toDouble() ?? 0,
-    );
   }
 
   @override

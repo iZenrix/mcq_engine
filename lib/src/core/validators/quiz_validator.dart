@@ -53,10 +53,10 @@ class QuizValidator {
   }
 
   void _validateQuestion(
-      Question question,
-      List<QuizValidationIssue> issues,
-      Set<String> seenQuestionIds,
-      ) {
+    Question question,
+    List<QuizValidationIssue> issues,
+    Set<String> seenQuestionIds,
+  ) {
     final String questionId = question.id.trim();
 
     if (questionId.isEmpty) {
@@ -152,7 +152,8 @@ class QuizValidator {
         issues.add(
           QuizValidationIssue(
             code: 'question.correct_options.invalid_reference',
-            message: 'Correct option ID "$correctId" does not exist in options.',
+            message:
+                'Correct option ID "$correctId" does not exist in options.',
             questionId: question.id,
             optionId: correctId,
           ),
@@ -165,7 +166,8 @@ class QuizValidator {
       issues.add(
         QuizValidationIssue(
           code: 'question.single_choice.invalid_correct_count',
-          message: 'Single choice question must have exactly one correct option.',
+          message:
+              'Single choice question must have exactly one correct option.',
           questionId: question.id,
         ),
       );

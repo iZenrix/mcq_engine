@@ -11,6 +11,15 @@ class QuizValidationIssue {
     this.optionId,
   });
 
+  factory QuizValidationIssue.fromJson(Map<String, dynamic> json) {
+    return QuizValidationIssue(
+      code: (json['code'] ?? '').toString(),
+      message: (json['message'] ?? '').toString(),
+      questionId: json['question_id']?.toString(),
+      optionId: json['option_id']?.toString(),
+    );
+  }
+
   /// Machine-friendly error code.
   final String code;
 
@@ -35,9 +44,8 @@ class QuizValidationIssue {
       questionId: identical(questionId, _sentinel)
           ? this.questionId
           : questionId as String?,
-      optionId: identical(optionId, _sentinel)
-          ? this.optionId
-          : optionId as String?,
+      optionId:
+          identical(optionId, _sentinel) ? this.optionId : optionId as String?,
     );
   }
 
@@ -48,15 +56,6 @@ class QuizValidationIssue {
       'question_id': questionId,
       'option_id': optionId,
     };
-  }
-
-  factory QuizValidationIssue.fromJson(Map<String, dynamic> json) {
-    return QuizValidationIssue(
-      code: (json['code'] ?? '').toString(),
-      message: (json['message'] ?? '').toString(),
-      questionId: json['question_id']?.toString(),
-      optionId: json['option_id']?.toString(),
-    );
   }
 
   @override

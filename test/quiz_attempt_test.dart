@@ -37,7 +37,7 @@ void main() {
       );
 
       final QuizAttemptSummary restored =
-      QuizAttemptSummary.fromJson(summary.toJson());
+          QuizAttemptSummary.fromJson(summary.toJson());
       expect(restored, summary);
     });
   });

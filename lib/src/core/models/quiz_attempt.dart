@@ -16,6 +16,34 @@ class QuizAttempt {
     this.metadata = const <String, dynamic>{},
   }) : answers = List<UserAnswer>.unmodifiable(answers);
 
+  /// Creates a [QuizAttempt] from JSON.
+  factory QuizAttempt.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawAnswers =
+        (json['answers'] as List<dynamic>? ?? <dynamic>[]);
+
+    return QuizAttempt(
+      id: (json['id'] ?? '').toString(),
+      quizId: (json['quiz_id'] ?? '').toString(),
+      answers: rawAnswers
+          .map(
+            (dynamic item) => UserAnswer.fromJson(
+              (item as Map<Object?, Object?>).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
+      startedAt: DateTime.parse(
+        (json['started_at'] ?? DateTime.now().toIso8601String()).toString(),
+      ),
+      submittedAt: json['submitted_at'] == null
+          ? null
+          : DateTime.parse(json['submitted_at'].toString()),
+      status: _parseAttemptStatus((json['status'] ?? 'draft').toString()),
+      metadata:
+          (json['metadata'] as Map<Object?, Object?>? ?? <Object?, Object?>{})
+              .cast<String, dynamic>(),
+    );
+  }
+
   /// Unique attempt identifier.
   final String id;
 
@@ -74,34 +102,6 @@ class QuizAttempt {
       'status': status.name,
       'metadata': metadata,
     };
-  }
-
-  /// Creates a [QuizAttempt] from JSON.
-  factory QuizAttempt.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawAnswers =
-    (json['answers'] as List<dynamic>? ?? <dynamic>[]);
-
-    return QuizAttempt(
-      id: (json['id'] ?? '').toString(),
-      quizId: (json['quiz_id'] ?? '').toString(),
-      answers: rawAnswers
-          .map(
-            (dynamic item) => UserAnswer.fromJson(
-          (item as Map<Object?, Object?>).cast<String, dynamic>(),
-        ),
-      )
-          .toList(),
-      startedAt: DateTime.parse(
-        (json['started_at'] ?? DateTime.now().toIso8601String()).toString(),
-      ),
-      submittedAt: json['submitted_at'] == null
-          ? null
-          : DateTime.parse(json['submitted_at'].toString()),
-      status: _parseAttemptStatus((json['status'] ?? 'draft').toString()),
-      metadata: (json['metadata'] as Map<Object?, Object?>? ??
-          <Object?, Object?>{})
-          .cast<String, dynamic>(),
-    );
   }
 
   @override
