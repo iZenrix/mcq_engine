@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../utils/collection_utils.dart';
 import 'question.dart';
 
 /// Represents a full quiz containing multiple questions.
@@ -91,8 +92,8 @@ class Quiz {
         other.id == id &&
         other.title == title &&
         other.description == description &&
-        _listEquals(other.questions, questions) &&
-        _mapEquals(other.metadata, metadata);
+        listEqualsByValue(other.questions, questions) &&
+        mapEqualsByValue(other.metadata, metadata);
   }
 
   @override
@@ -120,36 +121,6 @@ class Quiz {
         'metadata: $metadata'
         ')';
   }
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) {
-      return false;
-    }
-  }
-  return true;
-}
-
-bool _mapEquals(Map<String, dynamic> a, Map<String, dynamic> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (final MapEntry<String, dynamic> entry in a.entries) {
-    if (!b.containsKey(entry.key) || b[entry.key] != entry.value) {
-      return false;
-    }
-  }
-  return true;
 }
 
 const Object _sentinel = Object();

@@ -10,26 +10,50 @@ attempt serialization helpers.
 
 ## Features
 
-- Parse quizzes from JSON maps, JSON strings, or a strict Markdown format.
-- Validate question IDs, option IDs, correct answer references, and question
-  shape before runtime use.
-- Evaluate answers with exact-match or partial-credit scoring.
-- Randomize question and option order with optional deterministic seeds.
-- Serialize quiz attempts, answer payloads, and evaluation results.
-- Use from Dart CLI, server, Flutter, or any other Dart runtime.
+| Area | What you get |
+| --- | --- |
+| Parsing | JSON maps/strings and a strict Markdown authoring format |
+| Validation | IDs, option shape, and correct-answer references |
+| Scoring | Exact-match and partial-credit evaluation |
+| Randomization | Deterministic question/option shuffling via seed |
+| Attempts | Serialize answers, attempts, and evaluation summaries |
+| Runtime | Dart CLI, server, Flutter, or any Dart VM |
+
+## Architecture
+
+Typical flow:
+
+```text
+JSON / Markdown
+      │
+      ▼
+ Parser ──► Quiz models ──► Validator
+                              │
+                              ▼
+                         Evaluator ──► EvaluationResult
+                              ▲
+ QuizConfig / Randomizer ─────┘
+                              │
+                              ▼
+                      AttemptSerializer
+```
+
+The package is headless: no Flutter widgets are included.
 
 ## Installation
 
+Requires Dart `^3.8.0` (Flutter **3.32+**; well-tested with Flutter 3.41/3.44).
+
 ```yaml
 dependencies:
-  mcq_engine: ^0.1.1
+  mcq_engine: ^0.2.0
 ```
 
 ```dart
 import 'package:mcq_engine/mcq_engine.dart';
 ```
 
-## JSON Usage
+## Quick start
 
 ```dart
 const parser = JsonQuizParser();
@@ -64,7 +88,7 @@ final result = const QuizEvaluator().evaluate(
 print('${result.totalScore}/${result.maxScore}');
 ```
 
-## Markdown Usage
+## Markdown usage
 
 ```markdown
 # Basic Math Quiz
@@ -83,10 +107,9 @@ Explanation: 2 + 2 equals 4.
 final quiz = const MarkdownQuizParser().parse(markdownSource);
 ```
 
-Markdown option IDs are generated from the option order: `a`, `b`, `c`, and so
-on.
+Markdown option IDs are generated from option order: `a`, `b`, `c`, and so on.
 
-## Validation And Scoring
+## Validation and scoring
 
 Parsers validate quizzes by default and throw `QuizFormatException` when the
 input is invalid. You can also validate manually:
@@ -95,18 +118,17 @@ input is invalid. You can also validate manually:
 final issues = const QuizValidator().validate(quiz);
 ```
 
-Evaluation supports exact-match scoring by default:
+Exact-match scoring is the default:
 
 ```dart
-const evaluator = QuizEvaluator();
-final exact = evaluator.evaluate(quiz: quiz, answers: answers);
+final exact = const QuizEvaluator().evaluate(quiz: quiz, answers: answers);
 ```
 
-Use partial credit when multiple-choice questions should award a fractional
-score for partially correct selections:
+Use partial credit for multi-select questions that should award fractional
+scores:
 
 ```dart
-final partial = evaluator.evaluate(
+final partial = const QuizEvaluator().evaluate(
   quiz: quiz,
   answers: answers,
   scoringMode: ScoringMode.partialCredit,
@@ -117,7 +139,7 @@ final partial = evaluator.evaluate(
 
 ```dart
 final randomized = const QuizRandomizer().randomize(
-  quiz,
+  quiz: quiz,
   config: const QuizConfig(
     shuffleQuestions: true,
     shuffleOptions: true,
@@ -129,7 +151,7 @@ final randomized = const QuizRandomizer().randomize(
 Correct answer IDs are preserved when options are shuffled, so evaluation still
 works against option IDs.
 
-## Attempt Serialization
+## Attempt serialization
 
 ```dart
 final attempt = QuizAttempt(
@@ -145,7 +167,17 @@ final json = attempt.toJson();
 final restored = QuizAttempt.fromJson(json);
 ```
 
+## Examples and schema
+
+- Runnable demo: [`example/`](example/)
+- Sample quiz files: [`example/data/`](example/data/)
+- JSON Schema for tooling/editors: [`schema/quiz.schema.json`](schema/quiz.schema.json)
+
+```bash
+dart run example/main.dart
+```
+
 ## Status
 
-Maintenance release (`0.1.1`). The package focuses on quiz engine behavior and
-does not include UI rendering widgets.
+Headless quiz engine only — no UI rendering widgets. See
+[`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).

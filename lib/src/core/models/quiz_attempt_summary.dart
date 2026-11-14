@@ -17,6 +17,7 @@ class QuizAttemptSummary {
     required this.submittedAt,
   });
 
+  /// Creates a [QuizAttemptSummary] from JSON.
   factory QuizAttemptSummary.fromJson(Map<String, dynamic> json) {
     return QuizAttemptSummary(
       attemptId: (json['attempt_id'] ?? '').toString(),
@@ -72,6 +73,7 @@ class QuizAttemptSummary {
     return (totalScore / maxScore) * 100;
   }
 
+  /// Creates a new [QuizAttemptSummary] with updated values.
   QuizAttemptSummary copyWith({
     String? attemptId,
     String? quizId,
@@ -98,6 +100,7 @@ class QuizAttemptSummary {
     );
   }
 
+  /// Converts this model into JSON.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'attempt_id': attemptId,

@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../utils/collection_utils.dart';
 import '../enums/question_type.dart';
 import 'option_item.dart';
 
@@ -14,8 +15,8 @@ class Question {
     required List<OptionItem> options,
     required Set<String> correctOptionIds,
     this.explanation,
-  })  : options = List<OptionItem>.unmodifiable(options),
-        correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
+  }) : options = List<OptionItem>.unmodifiable(options),
+       correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
 
   /// Creates a [Question] from JSON.
   factory Question.fromJson(Map<String, dynamic> json) {
@@ -35,7 +36,9 @@ class Question {
 
     return Question(
       id: (json['id'] ?? '').toString(),
-      type: _parseQuestionType((json['type'] ?? '').toString()),
+      type:
+          QuestionType.tryParse((json['type'] ?? '').toString()) ??
+          QuestionType.singleChoice,
       text: (json['text'] ?? '').toString(),
       options: parsedOptions,
       correctOptionIds: rawCorrectIds.map((dynamic e) => e.toString()).toSet(),
@@ -94,19 +97,6 @@ class Question {
     };
   }
 
-  static QuestionType _parseQuestionType(String value) {
-    switch (value) {
-      case 'singleChoice':
-      case 'single_choice':
-        return QuestionType.singleChoice;
-      case 'multipleChoice':
-      case 'multiple_choice':
-        return QuestionType.multipleChoice;
-      default:
-        return QuestionType.singleChoice;
-    }
-  }
-
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
@@ -117,8 +107,8 @@ class Question {
         other.id == id &&
         other.type == type &&
         other.text == text &&
-        _listEquals(other.options, options) &&
-        _setEquals(other.correctOptionIds, correctOptionIds) &&
+        listEqualsByValue(other.options, options) &&
+        setEqualsByValue(other.correctOptionIds, correctOptionIds) &&
         other.explanation == explanation;
   }
 
@@ -145,36 +135,6 @@ class Question {
         'explanation: $explanation'
         ')';
   }
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) {
-      return false;
-    }
-  }
-  return true;
-}
-
-bool _setEquals<T>(Set<T> a, Set<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (final T item in a) {
-    if (!b.contains(item)) {
-      return false;
-    }
-  }
-  return true;
 }
 
 const Object _sentinel = Object();

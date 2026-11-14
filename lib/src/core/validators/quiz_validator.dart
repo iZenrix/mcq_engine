@@ -27,11 +27,7 @@ class QuizValidator {
     final Set<String> seenQuestionIds = <String>{};
 
     for (final Question question in quiz.questions) {
-      _validateQuestion(
-        question,
-        issues,
-        seenQuestionIds,
-      );
+      _validateQuestion(question, issues, seenQuestionIds);
     }
 
     return issues;

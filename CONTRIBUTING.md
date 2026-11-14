@@ -8,8 +8,7 @@ Thanks for helping maintain `mcq_engine`.
 dart pub get
 ```
 
-Requires a Dart SDK compatible with `pubspec.yaml`
-(`>=3.3.0 <4.0.0`). CI currently verifies `3.8` and `stable`.
+Requires Dart SDK `^3.8.0`. CI verifies `3.8` and `stable`.
 
 ## Checks to run locally
 
@@ -17,7 +16,11 @@ Requires a Dart SDK compatible with `pubspec.yaml`
 dart format .
 dart analyze --fatal-infos
 dart test
+dart run example/main.dart
 ```
+
+When changing the quiz JSON shape, update `schema/quiz.schema.json` and the
+samples under `example/data/`.
 
 ## Coverage
 

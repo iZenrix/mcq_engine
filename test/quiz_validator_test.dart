@@ -6,10 +6,7 @@ void main() {
     const QuizValidator validator = QuizValidator();
 
     test('returns issue when quiz has no questions', () {
-      final Quiz quiz = Quiz(
-        title: 'Empty Quiz',
-        questions: <Question>[],
-      );
+      final Quiz quiz = Quiz(title: 'Empty Quiz', questions: <Question>[]);
 
       final List<QuizValidationIssue> issues = validator.validate(quiz);
 
@@ -113,9 +110,7 @@ void main() {
             id: '',
             type: QuestionType.singleChoice,
             text: '',
-            options: <OptionItem>[
-              const OptionItem(id: '', text: ''),
-            ],
+            options: <OptionItem>[const OptionItem(id: '', text: '')],
             correctOptionIds: <String>{'missing'},
           ),
         ],

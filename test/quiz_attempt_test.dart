@@ -8,10 +8,7 @@ void main() {
         id: 'attempt_1',
         quizId: 'quiz_1',
         answers: <UserAnswer>[
-          UserAnswer(
-            questionId: 'q1',
-            selectedOptionIds: <String>{'a'},
-          ),
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'a'}),
         ],
         startedAt: DateTime.parse('2026-03-30T10:00:00.000Z'),
       );
@@ -36,8 +33,9 @@ void main() {
         submittedAt: DateTime.parse('2026-03-30T10:10:00.000Z'),
       );
 
-      final QuizAttemptSummary restored =
-          QuizAttemptSummary.fromJson(summary.toJson());
+      final QuizAttemptSummary restored = QuizAttemptSummary.fromJson(
+        summary.toJson(),
+      );
       expect(restored, summary);
     });
   });

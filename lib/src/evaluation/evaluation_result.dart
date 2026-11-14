@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../utils/collection_utils.dart';
 import 'question_result.dart';
 
 /// Represents the full evaluation result for a quiz attempt.
@@ -101,8 +102,9 @@ class EvaluationResult {
   /// Converts this model into JSON.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'question_results':
-          questionResults.map((QuestionResult item) => item.toJson()).toList(),
+      'question_results': questionResults
+          .map((QuestionResult item) => item.toJson())
+          .toList(),
       'total_questions': totalQuestions,
       'answered_count': answeredCount,
       'unanswered_count': unansweredCount,
@@ -122,7 +124,7 @@ class EvaluationResult {
     }
 
     return other is EvaluationResult &&
-        _listEquals(other.questionResults, questionResults) &&
+        listEqualsByValue(other.questionResults, questionResults) &&
         other.totalQuestions == totalQuestions &&
         other.answeredCount == answeredCount &&
         other.unansweredCount == unansweredCount &&
@@ -159,19 +161,4 @@ class EvaluationResult {
         'maxScore: $maxScore'
         ')';
   }
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) {
-      return false;
-    }
-  }
-  return true;
 }

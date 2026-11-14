@@ -4,10 +4,7 @@ import 'package:meta/meta.dart';
 @immutable
 class OptionItem {
   /// Creates a new option item.
-  const OptionItem({
-    required this.id,
-    required this.text,
-  });
+  const OptionItem({required this.id, required this.text});
 
   /// Creates an [OptionItem] from JSON.
   factory OptionItem.fromJson(Map<String, dynamic> json) {
@@ -24,22 +21,13 @@ class OptionItem {
   final String text;
 
   /// Creates a new [OptionItem] with updated values.
-  OptionItem copyWith({
-    String? id,
-    String? text,
-  }) {
-    return OptionItem(
-      id: id ?? this.id,
-      text: text ?? this.text,
-    );
+  OptionItem copyWith({String? id, String? text}) {
+    return OptionItem(id: id ?? this.id, text: text ?? this.text);
   }
 
   /// Converts this model into a JSON map.
   Map<String, dynamic> toJson() {
-    return <String, dynamic>{
-      'id': id,
-      'text': text,
-    };
+    return <String, dynamic>{'id': id, 'text': text};
   }
 
   @override

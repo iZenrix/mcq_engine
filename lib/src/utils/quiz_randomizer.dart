@@ -11,10 +11,7 @@ class QuizRandomizer {
   const QuizRandomizer();
 
   /// Returns a randomized copy of [quiz] according to [config].
-  Quiz randomize({
-    required Quiz quiz,
-    required QuizConfig config,
-  }) {
+  Quiz randomize({required Quiz quiz, required QuizConfig config}) {
     if (!config.shuffleQuestions && !config.shuffleOptions) {
       return quiz;
     }
@@ -26,10 +23,8 @@ class QuizRandomizer {
     if (config.shuffleOptions) {
       questions = questions
           .map(
-            (Question question) => _shuffleQuestionOptions(
-              question: question,
-              random: random,
-            ),
+            (Question question) =>
+                _shuffleQuestionOptions(question: question, random: random),
           )
           .toList();
     }
@@ -38,9 +33,7 @@ class QuizRandomizer {
       questions = _shuffledList(questions, random);
     }
 
-    return quiz.copyWith(
-      questions: questions,
-    );
+    return quiz.copyWith(questions: questions);
   }
 
   Question _shuffleQuestionOptions({
@@ -48,9 +41,7 @@ class QuizRandomizer {
     required Random random,
   }) {
     final List<OptionItem> options = _shuffledList(question.options, random);
-    return question.copyWith(
-      options: options,
-    );
+    return question.copyWith(options: options);
   }
 
   List<T> _shuffledList<T>(List<T> source, Random random) {

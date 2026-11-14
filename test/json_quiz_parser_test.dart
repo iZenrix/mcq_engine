@@ -96,10 +96,7 @@ void main() {
         ],
       };
 
-      expect(
-        () => parser.parseMap(data),
-        throwsA(isA<QuizFormatException>()),
-      );
+      expect(() => parser.parseMap(data), throwsA(isA<QuizFormatException>()));
     });
 
     test('supports disabling validation after parsing', () {

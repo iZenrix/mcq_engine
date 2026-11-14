@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../utils/collection_utils.dart';
 import 'user_answer.dart';
 
 /// Represents a user's in-progress or submitted quiz attempt.
@@ -37,7 +38,7 @@ class QuizAttempt {
       submittedAt: json['submitted_at'] == null
           ? null
           : DateTime.parse(json['submitted_at'].toString()),
-      status: _parseAttemptStatus((json['status'] ?? 'draft').toString()),
+      status: QuizAttemptStatus.parse((json['status'] ?? 'draft').toString()),
       metadata:
           (json['metadata'] as Map<Object?, Object?>? ?? <Object?, Object?>{})
               .cast<String, dynamic>(),
@@ -113,11 +114,11 @@ class QuizAttempt {
     return other is QuizAttempt &&
         other.id == id &&
         other.quizId == quizId &&
-        _listEquals(other.answers, answers) &&
+        listEqualsByValue(other.answers, answers) &&
         other.startedAt == startedAt &&
         other.submittedAt == submittedAt &&
         other.status == status &&
-        _mapEquals(other.metadata, metadata);
+        mapEqualsByValue(other.metadata, metadata);
   }
 
   @override
@@ -153,49 +154,19 @@ class QuizAttempt {
 
 /// Represents attempt lifecycle status.
 enum QuizAttemptStatus {
+  /// The attempt is still open for answers.
   draft,
-  submitted,
-}
 
-QuizAttemptStatus _parseAttemptStatus(String value) {
-  switch (value) {
-    case 'draft':
-      return QuizAttemptStatus.draft;
-    case 'submitted':
-      return QuizAttemptStatus.submitted;
-    default:
-      return QuizAttemptStatus.draft;
-  }
-}
+  /// The attempt has been submitted for scoring.
+  submitted;
 
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (int index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) {
-      return false;
-    }
-  }
-  return true;
-}
-
-bool _mapEquals(Map<String, dynamic> a, Map<String, dynamic> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (final MapEntry<String, dynamic> entry in a.entries) {
-    if (!b.containsKey(entry.key) || b[entry.key] != entry.value) {
-      return false;
-    }
-  }
-  return true;
+  /// Parses a wire-format status name.
+  ///
+  /// Unknown values fall back to [draft].
+  static QuizAttemptStatus parse(String value) => switch (value.trim()) {
+    'submitted' => QuizAttemptStatus.submitted,
+    _ => QuizAttemptStatus.draft,
+  };
 }
 
 const Object _sentinel = Object();

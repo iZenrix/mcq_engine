@@ -11,6 +11,7 @@ class QuizValidationIssue {
     this.optionId,
   });
 
+  /// Creates a [QuizValidationIssue] from JSON.
   factory QuizValidationIssue.fromJson(Map<String, dynamic> json) {
     return QuizValidationIssue(
       code: (json['code'] ?? '').toString(),
@@ -32,6 +33,7 @@ class QuizValidationIssue {
   /// Related option ID, if any.
   final String? optionId;
 
+  /// Creates a new [QuizValidationIssue] with updated values.
   QuizValidationIssue copyWith({
     String? code,
     String? message,
@@ -44,11 +46,13 @@ class QuizValidationIssue {
       questionId: identical(questionId, _sentinel)
           ? this.questionId
           : questionId as String?,
-      optionId:
-          identical(optionId, _sentinel) ? this.optionId : optionId as String?,
+      optionId: identical(optionId, _sentinel)
+          ? this.optionId
+          : optionId as String?,
     );
   }
 
+  /// Converts this model into JSON.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'code': code,

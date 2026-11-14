@@ -3,6 +3,7 @@ import '../core/models/question.dart';
 import '../core/models/quiz.dart';
 import '../core/models/user_answer.dart';
 import '../core/validators/quiz_validator.dart';
+import '../utils/collection_utils.dart';
 import 'evaluation_result.dart';
 import 'question_result.dart';
 
@@ -49,12 +50,15 @@ class QuizEvaluator {
     }
 
     final int totalQuestions = results.length;
-    final int answeredCount =
-        results.where((QuestionResult result) => result.isAnswered).length;
-    final int unansweredCount =
-        results.where((QuestionResult result) => result.isUnanswered).length;
-    final int correctCount =
-        results.where((QuestionResult result) => result.isCorrect).length;
+    final int answeredCount = results
+        .where((QuestionResult result) => result.isAnswered)
+        .length;
+    final int unansweredCount = results
+        .where((QuestionResult result) => result.isUnanswered)
+        .length;
+    final int correctCount = results
+        .where((QuestionResult result) => result.isCorrect)
+        .length;
     final int wrongCount = answeredCount - correctCount;
     final double totalScore = results.fold<double>(
       0,
@@ -88,7 +92,10 @@ class QuizEvaluator {
 
     switch (scoringMode) {
       case ScoringMode.exactMatch:
-        final bool isCorrect = _setEquals(selected, question.correctOptionIds);
+        final bool isCorrect = setEqualsByValue(
+          selected,
+          question.correctOptionIds,
+        );
 
         return QuestionResult(
           questionId: question.id,
@@ -128,8 +135,9 @@ class QuizEvaluator {
 
     final Set<String> correct = question.correctOptionIds;
     final int matchedCorrect = selected.where(correct.contains).length;
-    final int incorrectSelected =
-        selected.where((String id) => !correct.contains(id)).length;
+    final int incorrectSelected = selected
+        .where((String id) => !correct.contains(id))
+        .length;
 
     double rawScore = 0;
     if (correct.isNotEmpty) {
@@ -147,7 +155,7 @@ class QuizEvaluator {
       rawScore = 1;
     }
 
-    final bool isCorrect = _setEquals(selected, correct);
+    final bool isCorrect = setEqualsByValue(selected, correct);
 
     return QuestionResult(
       questionId: question.id,
@@ -159,19 +167,4 @@ class QuizEvaluator {
       maxScore: 1,
     );
   }
-}
-
-bool _setEquals<T>(Set<T> a, Set<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (final T item in a) {
-    if (!b.contains(item)) {
-      return false;
-    }
-  }
-  return true;
 }

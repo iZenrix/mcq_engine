@@ -20,9 +20,7 @@ class QuizFormatException implements Exception {
 
   @override
   String toString() {
-    final StringBuffer buffer = StringBuffer(
-      'QuizFormatException: $message',
-    );
+    final StringBuffer buffer = StringBuffer('QuizFormatException: $message');
 
     if (questionId != null) {
       buffer.write(' (questionId: $questionId)');

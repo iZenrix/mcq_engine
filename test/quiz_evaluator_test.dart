@@ -37,14 +37,8 @@ void main() {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
-          UserAnswer(
-            questionId: 'q1',
-            selectedOptionIds: <String>{'b'},
-          ),
-          UserAnswer(
-            questionId: 'q2',
-            selectedOptionIds: <String>{'a', 'b'},
-          ),
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
+          UserAnswer(questionId: 'q2', selectedOptionIds: <String>{'a', 'b'}),
         ],
       );
 
@@ -62,10 +56,7 @@ void main() {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
-          UserAnswer(
-            questionId: 'q1',
-            selectedOptionIds: <String>{'b'},
-          ),
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
         ],
       );
 
@@ -82,14 +73,8 @@ void main() {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
-          UserAnswer(
-            questionId: 'q1',
-            selectedOptionIds: <String>{'a'},
-          ),
-          UserAnswer(
-            questionId: 'q2',
-            selectedOptionIds: <String>{'a'},
-          ),
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'a'}),
+          UserAnswer(questionId: 'q2', selectedOptionIds: <String>{'a'}),
         ],
       );
 
@@ -103,14 +88,8 @@ void main() {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
-          UserAnswer(
-            questionId: 'q1',
-            selectedOptionIds: <String>{'b'},
-          ),
-          UserAnswer(
-            questionId: 'q2',
-            selectedOptionIds: <String>{'a'},
-          ),
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
+          UserAnswer(questionId: 'q2', selectedOptionIds: <String>{'a'}),
         ],
         scoringMode: ScoringMode.partialCredit,
       );
@@ -127,9 +106,7 @@ void main() {
             id: '',
             type: QuestionType.singleChoice,
             text: '',
-            options: <OptionItem>[
-              const OptionItem(id: 'a', text: 'Only one'),
-            ],
+            options: <OptionItem>[const OptionItem(id: 'a', text: 'Only one')],
             correctOptionIds: <String>{'missing'},
           ),
         ],

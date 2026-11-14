@@ -24,9 +24,7 @@ class JsonQuizParser {
       final Object? decoded = jsonDecode(source);
 
       if (decoded is! Map<String, dynamic>) {
-        throw QuizFormatException(
-          message: 'Quiz JSON root must be an object.',
-        );
+        throw QuizFormatException(message: 'Quiz JSON root must be an object.');
       }
 
       return parseMap(decoded);

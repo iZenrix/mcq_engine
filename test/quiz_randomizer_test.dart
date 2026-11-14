@@ -37,10 +37,7 @@ void main() {
     test('returns original quiz when shuffle is disabled', () {
       const QuizConfig config = QuizConfig();
 
-      final Quiz result = randomizer.randomize(
-        quiz: quiz,
-        config: config,
-      );
+      final Quiz result = randomizer.randomize(quiz: quiz, config: config);
 
       expect(result, quiz);
     });
@@ -52,45 +49,28 @@ void main() {
         seed: 123,
       );
 
-      final Quiz resultA = randomizer.randomize(
-        quiz: quiz,
-        config: config,
-      );
+      final Quiz resultA = randomizer.randomize(quiz: quiz, config: config);
 
-      final Quiz resultB = randomizer.randomize(
-        quiz: quiz,
-        config: config,
-      );
+      final Quiz resultB = randomizer.randomize(quiz: quiz, config: config);
 
       expect(resultA, resultB);
     });
 
     test('preserves correct option ids after option shuffle', () {
-      const QuizConfig config = QuizConfig(
-        shuffleOptions: true,
-        seed: 99,
-      );
+      const QuizConfig config = QuizConfig(shuffleOptions: true, seed: 99);
 
-      final Quiz result = randomizer.randomize(
-        quiz: quiz,
-        config: config,
-      );
+      final Quiz result = randomizer.randomize(quiz: quiz, config: config);
 
-      final Question q1 =
-          result.questions.firstWhere((Question q) => q.id == 'q1');
+      final Question q1 = result.questions.firstWhere(
+        (Question q) => q.id == 'q1',
+      );
       expect(q1.correctOptionIds, <String>{'b'});
     });
 
     test('shuffled quiz still evaluates correctly by option id', () {
-      const QuizConfig config = QuizConfig(
-        shuffleOptions: true,
-        seed: 99,
-      );
+      const QuizConfig config = QuizConfig(shuffleOptions: true, seed: 99);
 
-      final Quiz randomized = randomizer.randomize(
-        quiz: quiz,
-        config: config,
-      );
+      final Quiz randomized = randomizer.randomize(quiz: quiz, config: config);
 
       const QuizEvaluator evaluator = QuizEvaluator();
       final EvaluationResult result = evaluator.evaluate(

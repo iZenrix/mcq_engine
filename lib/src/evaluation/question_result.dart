@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+import '../utils/collection_utils.dart';
+
 /// Represents the evaluation result for a single question.
 @immutable
 class QuestionResult {
@@ -12,8 +14,8 @@ class QuestionResult {
     required Set<String> correctOptionIds,
     required this.score,
     required this.maxScore,
-  })  : selectedOptionIds = Set<String>.unmodifiable(selectedOptionIds),
-        correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
+  }) : selectedOptionIds = Set<String>.unmodifiable(selectedOptionIds),
+       correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
 
   /// Creates a [QuestionResult] from JSON.
   factory QuestionResult.fromJson(Map<String, dynamic> json) {
@@ -101,8 +103,8 @@ class QuestionResult {
         other.questionId == questionId &&
         other.isCorrect == isCorrect &&
         other.isAnswered == isAnswered &&
-        _setEquals(other.selectedOptionIds, selectedOptionIds) &&
-        _setEquals(other.correctOptionIds, correctOptionIds) &&
+        setEqualsByValue(other.selectedOptionIds, selectedOptionIds) &&
+        setEqualsByValue(other.correctOptionIds, correctOptionIds) &&
         other.score == score &&
         other.maxScore == maxScore;
   }
@@ -132,19 +134,4 @@ class QuestionResult {
         'maxScore: $maxScore'
         ')';
   }
-}
-
-bool _setEquals<T>(Set<T> a, Set<T> b) {
-  if (identical(a, b)) {
-    return true;
-  }
-  if (a.length != b.length) {
-    return false;
-  }
-  for (final T item in a) {
-    if (!b.contains(item)) {
-      return false;
-    }
-  }
-  return true;
 }

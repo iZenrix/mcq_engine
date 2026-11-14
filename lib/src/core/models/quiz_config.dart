@@ -10,6 +10,7 @@ class QuizConfig {
     this.seed,
   });
 
+  /// Creates a [QuizConfig] from JSON.
   factory QuizConfig.fromJson(Map<String, dynamic> json) {
     return QuizConfig(
       shuffleQuestions: json['shuffle_questions'] == true,
@@ -27,6 +28,7 @@ class QuizConfig {
   /// Optional deterministic random seed.
   final int? seed;
 
+  /// Creates a new [QuizConfig] with updated values.
   QuizConfig copyWith({
     bool? shuffleQuestions,
     bool? shuffleOptions,
@@ -39,6 +41,7 @@ class QuizConfig {
     );
   }
 
+  /// Converts this model into JSON.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'shuffle_questions': shuffleQuestions,

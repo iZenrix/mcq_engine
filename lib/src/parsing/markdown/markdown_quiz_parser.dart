@@ -22,8 +22,10 @@ class MarkdownQuizParser {
   /// Parses a quiz from markdown content.
   Quiz parse(String source) {
     try {
-      final List<String> lines =
-          source.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+      final List<String> lines = source
+          .replaceAll('\r\n', '\n')
+          .replaceAll('\r', '\n')
+          .split('\n');
 
       String? title;
       String? description;
@@ -182,10 +184,7 @@ class MarkdownQuizParser {
       explanation: explanation,
     );
 
-    return _QuestionBlockResult(
-      question: question,
-      nextIndex: index,
-    );
+    return _QuestionBlockResult(question: question, nextIndex: index);
   }
 
   _ParsedOption _parseOptionLine({
@@ -207,46 +206,32 @@ class MarkdownQuizParser {
     final String optionId = String.fromCharCode(97 + optionIndex);
 
     return _ParsedOption(
-      option: OptionItem(
-        id: optionId,
-        text: text,
-      ),
+      option: OptionItem(id: optionId, text: text),
       isCorrect: marker.toLowerCase() == 'x',
     );
   }
 
   QuestionType _parseQuestionType(String? rawType, String questionId) {
-    switch ((rawType ?? '').trim()) {
-      case 'single_choice':
-      case 'singleChoice':
-        return QuestionType.singleChoice;
-      case 'multiple_choice':
-      case 'multipleChoice':
-        return QuestionType.multipleChoice;
-      default:
-        throw QuizFormatException(
-          message: 'Invalid or missing question type: "$rawType".',
-          questionId: questionId,
-        );
+    final QuestionType? parsed = QuestionType.tryParse(rawType ?? '');
+    if (parsed == null) {
+      throw QuizFormatException(
+        message: 'Invalid or missing question type: "$rawType".',
+        questionId: questionId,
+      );
     }
+    return parsed;
   }
 }
 
 class _QuestionBlockResult {
-  const _QuestionBlockResult({
-    required this.question,
-    required this.nextIndex,
-  });
+  const _QuestionBlockResult({required this.question, required this.nextIndex});
 
   final Question question;
   final int nextIndex;
 }
 
 class _ParsedOption {
-  const _ParsedOption({
-    required this.option,
-    required this.isCorrect,
-  });
+  const _ParsedOption({required this.option, required this.isCorrect});
 
   final OptionItem option;
   final bool isCorrect;
