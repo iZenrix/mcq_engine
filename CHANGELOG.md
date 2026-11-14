@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added GitHub Actions CI for format, analyze, and tests on Dart 3.8 and stable.
+- Added coverage collection with a 50% line-coverage floor and LCOV artifact upload.
+- Added `CONTRIBUTING.md` with local development commands.
+
 ## 0.1.1
 
 - Upgraded `meta` and `test` dependency constraints.

@@ -1,5 +1,8 @@
 # mcq_engine
 
+[![CI](https://github.com/iZenrix/mcq_engine/actions/workflows/ci.yml/badge.svg)](https://github.com/iZenrix/mcq_engine/actions/workflows/ci.yml)
+[![pub package](https://img.shields.io/pub/v/mcq_engine.svg)](https://pub.dev/packages/mcq_engine)
+
 `mcq_engine` is a Dart-first package for building multiple choice quiz
 workflows. It provides immutable quiz models, JSON and Markdown parsers,
 structure validation, answer evaluation, deterministic randomization, and

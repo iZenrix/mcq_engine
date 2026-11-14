@@ -18,5 +18,7 @@ dependencies:
   meta: ^1.16.0
 
 dev_dependencies:
+  coverage: ^1.9.0
   lints: ^6.1.0
-  test: ^1.33.0
+  # Keep a wide lower bound so CI can resolve on older SDKs in the matrix.
+  test: ^1.25.0
