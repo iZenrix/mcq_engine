@@ -8,6 +8,7 @@ void main() {
     final Quiz quiz = Quiz(
       id: 'quiz_1',
       title: 'Sample Quiz',
+      passingPercentage: 70,
       questions: <Question>[
         Question(
           id: 'q1',
@@ -18,6 +19,7 @@ void main() {
             const OptionItem(id: 'b', text: '4'),
           ],
           correctOptionIds: <String>{'b'},
+          points: 1,
         ),
         Question(
           id: 'q2',
@@ -29,11 +31,12 @@ void main() {
             const OptionItem(id: 'c', text: '4'),
           ],
           correctOptionIds: <String>{'a', 'b'},
+          points: 2,
         ),
       ],
     );
 
-    test('evaluates exact match correctly', () {
+    test('evaluates exact match correctly with weighted points', () {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
@@ -47,9 +50,11 @@ void main() {
       expect(result.unansweredCount, 0);
       expect(result.correctCount, 2);
       expect(result.wrongCount, 0);
-      expect(result.totalScore, 2);
-      expect(result.maxScore, 2);
+      expect(result.totalScore, 3);
+      expect(result.maxScore, 3);
       expect(result.percentage, 100);
+      expect(result.passed, isTrue);
+      expect(result.passingPercentage, 70);
     });
 
     test('marks unanswered questions correctly', () {
@@ -66,7 +71,8 @@ void main() {
       expect(result.correctCount, 1);
       expect(result.wrongCount, 0);
       expect(result.totalScore, 1);
-      expect(result.maxScore, 2);
+      expect(result.maxScore, 3);
+      expect(result.passed, isFalse);
     });
 
     test('marks wrong answers correctly in exact match mode', () {
@@ -81,10 +87,10 @@ void main() {
       expect(result.correctCount, 0);
       expect(result.wrongCount, 2);
       expect(result.totalScore, 0);
-      expect(result.maxScore, 2);
+      expect(result.maxScore, 3);
     });
 
-    test('supports partial credit scoring mode', () {
+    test('supports partial credit scoring mode with weights', () {
       final EvaluationResult result = evaluator.evaluate(
         quiz: quiz,
         answers: <UserAnswer>[
@@ -96,10 +102,53 @@ void main() {
 
       expect(result.correctCount, 1);
       expect(result.totalScore, greaterThan(1));
-      expect(result.totalScore, lessThan(2));
+      expect(result.totalScore, lessThan(3));
+      expect(result.maxScore, 3);
     });
 
-    test('throws when quiz is invalid and validation is enabled', () {
+    test('supports negative marking scoring mode', () {
+      final EvaluationResult result = evaluator.evaluate(
+        quiz: quiz,
+        answers: <UserAnswer>[
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
+          UserAnswer(questionId: 'q2', selectedOptionIds: <String>{'c'}),
+        ],
+        scoringMode: ScoringMode.negativeMarking,
+      );
+
+      expect(result.correctCount, 1);
+      expect(result.wrongCount, 1);
+      expect(result.totalScore, -1);
+      expect(result.maxScore, 3);
+    });
+
+    test('soft validation continues and reports issues', () {
+      const QuizEvaluator softEvaluator = QuizEvaluator(
+        validationMode: ValidationMode.soft,
+      );
+
+      final Quiz invalidQuiz = Quiz(
+        questions: <Question>[
+          Question(
+            id: '',
+            type: QuestionType.singleChoice,
+            text: '',
+            options: <OptionItem>[const OptionItem(id: 'a', text: 'Only one')],
+            correctOptionIds: <String>{'missing'},
+          ),
+        ],
+      );
+
+      final EvaluationResult result = softEvaluator.evaluate(
+        quiz: invalidQuiz,
+        answers: const <UserAnswer>[],
+      );
+
+      expect(result.validationIssues, isNotEmpty);
+      expect(result.totalQuestions, 1);
+    });
+
+    test('throws when quiz is invalid and validation is strict', () {
       final Quiz invalidQuiz = Quiz(
         questions: <Question>[
           Question(
@@ -119,6 +168,20 @@ void main() {
         ),
         throwsA(isA<QuizFormatException>()),
       );
+    });
+
+    test('passingPercentage override wins over quiz value', () {
+      final EvaluationResult result = evaluator.evaluate(
+        quiz: quiz,
+        answers: <UserAnswer>[
+          UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
+        ],
+        passingPercentage: 20,
+      );
+
+      expect(result.percentage, closeTo(33.333, 0.01));
+      expect(result.passed, isTrue);
+      expect(result.passingPercentage, 20);
     });
   });
 }

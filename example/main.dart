@@ -46,7 +46,8 @@ Future<void> main() async {
 
   print(
     'Score: ${result.totalScore}/${result.maxScore} '
-    '(${result.percentage.toStringAsFixed(0)}%)',
+    '(${result.percentage.toStringAsFixed(0)}%) '
+    'passed=${result.passed}',
   );
 
   final QuizAttempt attempt = QuizAttempt(

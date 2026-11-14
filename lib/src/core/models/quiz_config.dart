@@ -8,6 +8,7 @@ class QuizConfig {
     this.shuffleQuestions = false,
     this.shuffleOptions = false,
     this.seed,
+    this.passingPercentage,
   });
 
   /// Creates a [QuizConfig] from JSON.
@@ -16,6 +17,7 @@ class QuizConfig {
       shuffleQuestions: json['shuffle_questions'] == true,
       shuffleOptions: json['shuffle_options'] == true,
       seed: (json['seed'] as num?)?.toInt(),
+      passingPercentage: (json['passing_percentage'] as num?)?.toDouble(),
     );
   }
 
@@ -28,16 +30,23 @@ class QuizConfig {
   /// Optional deterministic random seed.
   final int? seed;
 
+  /// Optional passing threshold override as a percentage (`0..100`).
+  final double? passingPercentage;
+
   /// Creates a new [QuizConfig] with updated values.
   QuizConfig copyWith({
     bool? shuffleQuestions,
     bool? shuffleOptions,
     Object? seed = _sentinel,
+    Object? passingPercentage = _sentinel,
   }) {
     return QuizConfig(
       shuffleQuestions: shuffleQuestions ?? this.shuffleQuestions,
       shuffleOptions: shuffleOptions ?? this.shuffleOptions,
       seed: identical(seed, _sentinel) ? this.seed : seed as int?,
+      passingPercentage: identical(passingPercentage, _sentinel)
+          ? this.passingPercentage
+          : passingPercentage as double?,
     );
   }
 
@@ -47,6 +56,7 @@ class QuizConfig {
       'shuffle_questions': shuffleQuestions,
       'shuffle_options': shuffleOptions,
       'seed': seed,
+      'passing_percentage': passingPercentage,
     };
   }
 
@@ -59,18 +69,21 @@ class QuizConfig {
     return other is QuizConfig &&
         other.shuffleQuestions == shuffleQuestions &&
         other.shuffleOptions == shuffleOptions &&
-        other.seed == seed;
+        other.seed == seed &&
+        other.passingPercentage == passingPercentage;
   }
 
   @override
-  int get hashCode => Object.hash(shuffleQuestions, shuffleOptions, seed);
+  int get hashCode =>
+      Object.hash(shuffleQuestions, shuffleOptions, seed, passingPercentage);
 
   @override
   String toString() {
     return 'QuizConfig('
         'shuffleQuestions: $shuffleQuestions, '
         'shuffleOptions: $shuffleOptions, '
-        'seed: $seed'
+        'seed: $seed, '
+        'passingPercentage: $passingPercentage'
         ')';
   }
 }

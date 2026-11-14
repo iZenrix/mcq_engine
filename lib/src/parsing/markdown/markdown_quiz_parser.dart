@@ -29,6 +29,7 @@ class MarkdownQuizParser {
 
       String? title;
       String? description;
+      double? passingPercentage;
       final Map<String, dynamic> metadata = <String, dynamic>{};
       final List<Question> questions = <Question>[];
 
@@ -50,6 +51,19 @@ class MarkdownQuizParser {
 
         if (line.startsWith('Description:') && description == null) {
           description = line.substring('Description:'.length).trim();
+          index++;
+          continue;
+        }
+
+        if (line.startsWith('PassingPercentage:')) {
+          final String raw = line.substring('PassingPercentage:'.length).trim();
+          passingPercentage = double.tryParse(raw);
+          if (passingPercentage == null) {
+            throw QuizFormatException(
+              message:
+                  'Invalid PassingPercentage value: "$raw". Expected a number.',
+            );
+          }
           index++;
           continue;
         }
@@ -94,6 +108,7 @@ class MarkdownQuizParser {
         description: description,
         metadata: metadata,
         questions: questions,
+        passingPercentage: passingPercentage,
       );
 
       if (validateAfterParsing) {
@@ -117,6 +132,7 @@ class MarkdownQuizParser {
     String? typeRaw;
     String? questionText;
     String? explanation;
+    double points = 1;
     final List<OptionItem> options = <OptionItem>[];
     final Set<String> correctOptionIds = <String>{};
 
@@ -143,6 +159,20 @@ class MarkdownQuizParser {
 
       if (line.startsWith('Question:')) {
         questionText = line.substring('Question:'.length).trim();
+        index++;
+        continue;
+      }
+
+      if (line.startsWith('Points:')) {
+        final String raw = line.substring('Points:'.length).trim();
+        final double? parsedPoints = double.tryParse(raw);
+        if (parsedPoints == null) {
+          throw QuizFormatException(
+            message: 'Invalid Points value: "$raw". Expected a number.',
+            questionId: questionId,
+          );
+        }
+        points = parsedPoints;
         index++;
         continue;
       }
@@ -182,6 +212,7 @@ class MarkdownQuizParser {
       options: options,
       correctOptionIds: correctOptionIds,
       explanation: explanation,
+      points: points,
     );
 
     return _QuestionBlockResult(question: question, nextIndex: index);

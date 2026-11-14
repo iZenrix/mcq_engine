@@ -1,7 +1,9 @@
 import '../core/enums/scoring_mode.dart';
+import '../core/enums/validation_mode.dart';
 import '../core/models/question.dart';
 import '../core/models/quiz.dart';
 import '../core/models/user_answer.dart';
+import '../core/validators/quiz_validation_issue.dart';
 import '../core/validators/quiz_validator.dart';
 import '../utils/collection_utils.dart';
 import 'evaluation_result.dart';
@@ -12,23 +14,39 @@ class QuizEvaluator {
   /// Creates a new [QuizEvaluator].
   const QuizEvaluator({
     this.validator = const QuizValidator(),
-    this.validateQuizBeforeEvaluation = true,
-  });
+    this.validationMode = ValidationMode.strict,
+    bool validateQuizBeforeEvaluation = true,
+  }) : _validateQuizBeforeEvaluation = validateQuizBeforeEvaluation;
 
   /// Validator used before evaluation.
   final QuizValidator validator;
 
-  /// Whether to validate the quiz before evaluating answers.
-  final bool validateQuizBeforeEvaluation;
+  /// How quiz validation should be applied before scoring.
+  final ValidationMode validationMode;
+
+  final bool _validateQuizBeforeEvaluation;
 
   /// Evaluates [answers] against the given [quiz].
+  ///
+  /// [passingPercentage] overrides [Quiz.passingPercentage] when provided.
   EvaluationResult evaluate({
     required Quiz quiz,
     required List<UserAnswer> answers,
     ScoringMode scoringMode = ScoringMode.exactMatch,
+    double? passingPercentage,
   }) {
-    if (validateQuizBeforeEvaluation) {
-      validator.validateOrThrow(quiz);
+    final List<QuizValidationIssue> validationIssues = <QuizValidationIssue>[];
+    final ValidationMode effectiveMode = _validateQuizBeforeEvaluation
+        ? validationMode
+        : ValidationMode.none;
+
+    switch (effectiveMode) {
+      case ValidationMode.strict:
+        validator.validateOrThrow(quiz);
+      case ValidationMode.soft:
+        validationIssues.addAll(validator.validate(quiz));
+      case ValidationMode.none:
+        break;
     }
 
     final Map<String, UserAnswer> answerMap = <String, UserAnswer>{};
@@ -69,6 +87,11 @@ class QuizEvaluator {
       (double sum, QuestionResult result) => sum + result.maxScore,
     );
 
+    final double? threshold = passingPercentage ?? quiz.passingPercentage;
+    final bool? passed = threshold == null
+        ? null
+        : _percentage(totalScore, maxScore) >= threshold;
+
     return EvaluationResult(
       questionResults: results,
       totalQuestions: totalQuestions,
@@ -78,6 +101,9 @@ class QuizEvaluator {
       wrongCount: wrongCount,
       totalScore: totalScore,
       maxScore: maxScore,
+      passingPercentage: threshold,
+      passed: passed,
+      validationIssues: validationIssues,
     );
   }
 
@@ -89,6 +115,7 @@ class QuizEvaluator {
     final Set<String> selected =
         userAnswer?.selectedOptionIds ?? const <String>{};
     final bool isAnswered = selected.isNotEmpty;
+    final double points = question.points;
 
     switch (scoringMode) {
       case ScoringMode.exactMatch:
@@ -103,8 +130,8 @@ class QuizEvaluator {
           isAnswered: isAnswered,
           selectedOptionIds: selected,
           correctOptionIds: question.correctOptionIds,
-          score: isCorrect ? 1 : 0,
-          maxScore: 1,
+          score: isCorrect ? points : 0,
+          maxScore: points,
         );
 
       case ScoringMode.partialCredit:
@@ -112,6 +139,27 @@ class QuizEvaluator {
           question: question,
           selected: selected,
           isAnswered: isAnswered,
+        );
+
+      case ScoringMode.negativeMarking:
+        final bool isCorrect = setEqualsByValue(
+          selected,
+          question.correctOptionIds,
+        );
+
+        double score = 0;
+        if (isAnswered) {
+          score = isCorrect ? points : -points;
+        }
+
+        return QuestionResult(
+          questionId: question.id,
+          isCorrect: isCorrect,
+          isAnswered: isAnswered,
+          selectedOptionIds: selected,
+          correctOptionIds: question.correctOptionIds,
+          score: score,
+          maxScore: points,
         );
     }
   }
@@ -121,6 +169,8 @@ class QuizEvaluator {
     required Set<String> selected,
     required bool isAnswered,
   }) {
+    final double points = question.points;
+
     if (!isAnswered) {
       return QuestionResult(
         questionId: question.id,
@@ -129,7 +179,7 @@ class QuizEvaluator {
         selectedOptionIds: selected,
         correctOptionIds: question.correctOptionIds,
         score: 0,
-        maxScore: 1,
+        maxScore: points,
       );
     }
 
@@ -163,8 +213,15 @@ class QuizEvaluator {
       isAnswered: isAnswered,
       selectedOptionIds: selected,
       correctOptionIds: correct,
-      score: rawScore,
-      maxScore: 1,
+      score: rawScore * points,
+      maxScore: points,
     );
+  }
+
+  double _percentage(double totalScore, double maxScore) {
+    if (maxScore == 0) {
+      return 0;
+    }
+    return (totalScore / maxScore) * 100;
   }
 }

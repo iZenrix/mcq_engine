@@ -15,6 +15,7 @@ class Question {
     required List<OptionItem> options,
     required Set<String> correctOptionIds,
     this.explanation,
+    this.points = 1,
   }) : options = List<OptionItem>.unmodifiable(options),
        correctOptionIds = Set<String>.unmodifiable(correctOptionIds);
 
@@ -43,6 +44,7 @@ class Question {
       options: parsedOptions,
       correctOptionIds: rawCorrectIds.map((dynamic e) => e.toString()).toSet(),
       explanation: json['explanation']?.toString(),
+      points: (json['points'] as num?)?.toDouble() ?? 1,
     );
   }
 
@@ -64,6 +66,9 @@ class Question {
   /// Optional explanation shown after answering.
   final String? explanation;
 
+  /// Score weight for this question. Defaults to `1`.
+  final double points;
+
   /// Creates a new [Question] with updated values.
   Question copyWith({
     String? id,
@@ -72,6 +77,7 @@ class Question {
     List<OptionItem>? options,
     Set<String>? correctOptionIds,
     Object? explanation = _sentinel,
+    double? points,
   }) {
     return Question(
       id: id ?? this.id,
@@ -82,6 +88,7 @@ class Question {
       explanation: identical(explanation, _sentinel)
           ? this.explanation
           : explanation as String?,
+      points: points ?? this.points,
     );
   }
 
@@ -94,6 +101,7 @@ class Question {
       'options': options.map((OptionItem option) => option.toJson()).toList(),
       'correct_option_ids': correctOptionIds.toList(),
       'explanation': explanation,
+      'points': points,
     };
   }
 
@@ -109,7 +117,8 @@ class Question {
         other.text == text &&
         listEqualsByValue(other.options, options) &&
         setEqualsByValue(other.correctOptionIds, correctOptionIds) &&
-        other.explanation == explanation;
+        other.explanation == explanation &&
+        other.points == points;
   }
 
   @override
@@ -121,6 +130,7 @@ class Question {
       Object.hashAll(options),
       Object.hashAll(correctOptionIds),
       explanation,
+      points,
     );
   }
 
@@ -132,7 +142,8 @@ class Question {
         'text: $text, '
         'options: $options, '
         'correctOptionIds: $correctOptionIds, '
-        'explanation: $explanation'
+        'explanation: $explanation, '
+        'points: $points'
         ')';
   }
 }

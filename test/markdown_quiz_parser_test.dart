@@ -10,12 +10,14 @@ void main() {
 # Basic Math Quiz
 
 Description: Simple arithmetic quiz
+PassingPercentage: 75
 Meta:difficulty=easy
 Meta:category=math
 
 ## q1
 Type: single_choice
 Question: 2 + 2 = ?
+Points: 2
 
 - [ ] 3
 - [x] 4
@@ -36,12 +38,15 @@ Question: Select prime numbers
 
       expect(quiz.title, 'Basic Math Quiz');
       expect(quiz.description, 'Simple arithmetic quiz');
+      expect(quiz.passingPercentage, 75);
       expect(quiz.metadata['difficulty'], 'easy');
       expect(quiz.metadata['category'], 'math');
       expect(quiz.questions.length, 2);
       expect(quiz.questions.first.id, 'q1');
+      expect(quiz.questions.first.points, 2);
       expect(quiz.questions.first.correctOptionIds, <String>{'b'});
       expect(quiz.questions[1].correctOptionIds, <String>{'a', 'b'});
+      expect(quiz.questions[1].points, 1);
     });
 
     test('throws on invalid metadata format', () {

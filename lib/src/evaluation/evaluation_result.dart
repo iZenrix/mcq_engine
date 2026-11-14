@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../core/validators/quiz_validation_issue.dart';
 import '../utils/collection_utils.dart';
 import 'question_result.dart';
 
@@ -16,12 +17,20 @@ class EvaluationResult {
     required this.wrongCount,
     required this.totalScore,
     required this.maxScore,
-  }) : questionResults = List<QuestionResult>.unmodifiable(questionResults);
+    this.passingPercentage,
+    this.passed,
+    List<QuizValidationIssue> validationIssues = const <QuizValidationIssue>[],
+  }) : questionResults = List<QuestionResult>.unmodifiable(questionResults),
+       validationIssues = List<QuizValidationIssue>.unmodifiable(
+         validationIssues,
+       );
 
   /// Creates an [EvaluationResult] from JSON.
   factory EvaluationResult.fromJson(Map<String, dynamic> json) {
     final List<dynamic> rawResults =
         (json['question_results'] as List<dynamic>? ?? <dynamic>[]);
+    final List<dynamic> rawIssues =
+        (json['validation_issues'] as List<dynamic>? ?? <dynamic>[]);
 
     return EvaluationResult(
       questionResults: rawResults
@@ -38,6 +47,15 @@ class EvaluationResult {
       wrongCount: (json['wrong_count'] as num?)?.toInt() ?? 0,
       totalScore: (json['total_score'] as num?)?.toDouble() ?? 0,
       maxScore: (json['max_score'] as num?)?.toDouble() ?? 0,
+      passingPercentage: (json['passing_percentage'] as num?)?.toDouble(),
+      passed: json['passed'] as bool?,
+      validationIssues: rawIssues
+          .map(
+            (dynamic item) => QuizValidationIssue.fromJson(
+              (item as Map<Object?, Object?>).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -65,7 +83,18 @@ class EvaluationResult {
   /// Maximum possible score.
   final double maxScore;
 
-  /// Score ratio in the range 0.0 to 1.0.
+  /// Passing threshold percentage used for this evaluation, if any.
+  final double? passingPercentage;
+
+  /// Whether the attempt passed the threshold.
+  ///
+  /// `null` when no passing threshold was configured.
+  final bool? passed;
+
+  /// Validation issues collected when using [ValidationMode.soft].
+  final List<QuizValidationIssue> validationIssues;
+
+  /// Score ratio in the range of awarded score over max score.
   double get scoreRatio {
     if (maxScore == 0) {
       return 0;
@@ -73,7 +102,7 @@ class EvaluationResult {
     return totalScore / maxScore;
   }
 
-  /// Score percentage in the range 0.0 to 100.0.
+  /// Score percentage (`scoreRatio * 100`).
   double get percentage => scoreRatio * 100;
 
   /// Creates a new [EvaluationResult] with updated values.
@@ -86,6 +115,9 @@ class EvaluationResult {
     int? wrongCount,
     double? totalScore,
     double? maxScore,
+    Object? passingPercentage = _sentinel,
+    Object? passed = _sentinel,
+    List<QuizValidationIssue>? validationIssues,
   }) {
     return EvaluationResult(
       questionResults: questionResults ?? this.questionResults,
@@ -96,6 +128,11 @@ class EvaluationResult {
       wrongCount: wrongCount ?? this.wrongCount,
       totalScore: totalScore ?? this.totalScore,
       maxScore: maxScore ?? this.maxScore,
+      passingPercentage: identical(passingPercentage, _sentinel)
+          ? this.passingPercentage
+          : passingPercentage as double?,
+      passed: identical(passed, _sentinel) ? this.passed : passed as bool?,
+      validationIssues: validationIssues ?? this.validationIssues,
     );
   }
 
@@ -114,6 +151,11 @@ class EvaluationResult {
       'max_score': maxScore,
       'score_ratio': scoreRatio,
       'percentage': percentage,
+      'passing_percentage': passingPercentage,
+      'passed': passed,
+      'validation_issues': validationIssues
+          .map((QuizValidationIssue item) => item.toJson())
+          .toList(),
     };
   }
 
@@ -131,7 +173,10 @@ class EvaluationResult {
         other.correctCount == correctCount &&
         other.wrongCount == wrongCount &&
         other.totalScore == totalScore &&
-        other.maxScore == maxScore;
+        other.maxScore == maxScore &&
+        other.passingPercentage == passingPercentage &&
+        other.passed == passed &&
+        listEqualsByValue(other.validationIssues, validationIssues);
   }
 
   @override
@@ -145,6 +190,9 @@ class EvaluationResult {
       wrongCount,
       totalScore,
       maxScore,
+      passingPercentage,
+      passed,
+      Object.hashAll(validationIssues),
     );
   }
 
@@ -158,7 +206,12 @@ class EvaluationResult {
         'correctCount: $correctCount, '
         'wrongCount: $wrongCount, '
         'totalScore: $totalScore, '
-        'maxScore: $maxScore'
+        'maxScore: $maxScore, '
+        'passingPercentage: $passingPercentage, '
+        'passed: $passed, '
+        'validationIssues: $validationIssues'
         ')';
   }
 }
+
+const Object _sentinel = Object();

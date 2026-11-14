@@ -24,6 +24,12 @@
       "description": "Arbitrary quiz metadata.",
       "additionalProperties": true
     },
+    "passing_percentage": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Optional passing threshold as a percentage (0..100)."
+    },
     "questions": {
       "type": "array",
       "minItems": 1,
@@ -85,6 +91,12 @@
         },
         "explanation": {
           "type": "string"
+        },
+        "points": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "Score weight for the question. Defaults to 1."
         }
       }
     }

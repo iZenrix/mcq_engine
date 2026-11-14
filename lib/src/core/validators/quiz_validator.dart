@@ -24,6 +24,19 @@ class QuizValidator {
       return issues;
     }
 
+    final double? passingPercentage = quiz.passingPercentage;
+    if (passingPercentage != null &&
+        (passingPercentage < 0 || passingPercentage > 100)) {
+      issues.add(
+        QuizValidationIssue(
+          code: 'quiz.passing_percentage.out_of_range',
+          message:
+              'Passing percentage must be between 0 and 100 inclusive. '
+              'Got: $passingPercentage.',
+        ),
+      );
+    }
+
     final Set<String> seenQuestionIds = <String>{};
 
     for (final Question question in quiz.questions) {
@@ -77,6 +90,16 @@ class QuizValidator {
         QuizValidationIssue(
           code: 'question.text.empty',
           message: 'Question text must not be empty.',
+          questionId: question.id,
+        ),
+      );
+    }
+
+    if (question.points <= 0) {
+      issues.add(
+        QuizValidationIssue(
+          code: 'question.points.invalid',
+          message: 'Question points must be greater than zero.',
           questionId: question.id,
         ),
       );

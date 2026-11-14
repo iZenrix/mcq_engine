@@ -13,10 +13,11 @@ attempt serialization helpers.
 | Area | What you get |
 | --- | --- |
 | Parsing | JSON maps/strings and a strict Markdown authoring format |
-| Validation | IDs, option shape, and correct-answer references |
-| Scoring | Exact-match and partial-credit evaluation |
+| Validation | Strict or soft validation of IDs, shape, and answer keys |
+| Scoring | Exact-match, partial-credit, and negative-marking modes |
+| Weights | Per-question `points` and quiz `passing_percentage` |
 | Randomization | Deterministic question/option shuffling via seed |
-| Attempts | Serialize answers, attempts, and evaluation summaries |
+| Attempts | Session helper plus serialize answers/summaries |
 | Runtime | Dart CLI, server, Flutter, or any Dart VM |
 
 ## Architecture
@@ -46,7 +47,7 @@ Requires Dart `^3.8.0` (Flutter **3.32+**; well-tested with Flutter 3.41/3.44).
 
 ```yaml
 dependencies:
-  mcq_engine: ^0.2.0
+  mcq_engine: ^0.3.0
 ```
 
 ```dart
@@ -125,7 +126,7 @@ final exact = const QuizEvaluator().evaluate(quiz: quiz, answers: answers);
 ```
 
 Use partial credit for multi-select questions that should award fractional
-scores:
+scores, or negative marking when wrong answers should subtract points:
 
 ```dart
 final partial = const QuizEvaluator().evaluate(
@@ -133,6 +134,32 @@ final partial = const QuizEvaluator().evaluate(
   answers: answers,
   scoringMode: ScoringMode.partialCredit,
 );
+
+final withPenalty = const QuizEvaluator().evaluate(
+  quiz: quiz,
+  answers: answers,
+  scoringMode: ScoringMode.negativeMarking,
+);
+```
+
+Questions may define `points`, and quizzes may define `passing_percentage`.
+`EvaluationResult.passed` is set when a threshold is available.
+
+```dart
+final result = const QuizEvaluator().evaluate(
+  quiz: quiz, // quiz.passingPercentage = 70
+  answers: answers,
+);
+
+print(result.passed); // true/false
+```
+
+Soft validation collects issues without throwing:
+
+```dart
+const evaluator = QuizEvaluator(validationMode: ValidationMode.soft);
+final result = evaluator.evaluate(quiz: quiz, answers: answers);
+print(result.validationIssues);
 ```
 
 ## Randomization
@@ -150,6 +177,20 @@ final randomized = const QuizRandomizer().randomize(
 
 Correct answer IDs are preserved when options are shuffled, so evaluation still
 works against option IDs.
+
+## Attempt session
+
+```dart
+final session = QuizAttemptSession.start(
+  quiz: quiz,
+  attemptId: 'attempt_1',
+  config: const QuizConfig(shuffleQuestions: true, seed: 42),
+);
+
+session.answerQuestion('q1', {'b'});
+final result = session.finish();
+print('${result.totalScore}/${result.maxScore} passed=${result.passed}');
+```
 
 ## Attempt serialization
 

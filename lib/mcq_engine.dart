@@ -1,5 +1,6 @@
 export 'src/core/enums/question_type.dart';
 export 'src/core/enums/scoring_mode.dart';
+export 'src/core/enums/validation_mode.dart';
 export 'src/core/errors/quiz_format_exception.dart';
 export 'src/core/models/option_item.dart';
 export 'src/core/models/question.dart';
@@ -8,6 +9,7 @@ export 'src/core/models/quiz_attempt.dart';
 export 'src/core/models/quiz_attempt_summary.dart';
 export 'src/core/models/quiz_config.dart';
 export 'src/core/models/user_answer.dart';
+export 'src/core/session/quiz_attempt_session.dart';
 export 'src/core/validators/quiz_validation_issue.dart';
 export 'src/core/validators/quiz_validator.dart';
 export 'src/evaluation/evaluation_result.dart';

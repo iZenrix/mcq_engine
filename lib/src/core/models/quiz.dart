@@ -13,6 +13,7 @@ class Quiz {
     required List<Question> questions,
     this.description,
     this.metadata = const <String, dynamic>{},
+    this.passingPercentage,
   }) : questions = List<Question>.unmodifiable(questions);
 
   /// Creates a [Quiz] from JSON.
@@ -34,6 +35,7 @@ class Quiz {
       metadata:
           (json['metadata'] as Map<Object?, Object?>? ?? <Object?, Object?>{})
               .cast<String, dynamic>(),
+      passingPercentage: (json['passing_percentage'] as num?)?.toDouble(),
     );
   }
 
@@ -52,6 +54,12 @@ class Quiz {
   /// Optional metadata for future extensibility.
   final Map<String, dynamic> metadata;
 
+  /// Optional passing threshold as a percentage in the range `0..100`.
+  ///
+  /// When set, [EvaluationResult.passed] is computed against this value unless
+  /// an override is provided at evaluation time.
+  final double? passingPercentage;
+
   /// Creates a new [Quiz] with updated values.
   Quiz copyWith({
     Object? id = _sentinel,
@@ -59,6 +67,7 @@ class Quiz {
     Object? description = _sentinel,
     List<Question>? questions,
     Map<String, dynamic>? metadata,
+    Object? passingPercentage = _sentinel,
   }) {
     return Quiz(
       id: identical(id, _sentinel) ? this.id : id as String?,
@@ -68,6 +77,9 @@ class Quiz {
           : description as String?,
       questions: questions ?? this.questions,
       metadata: metadata ?? this.metadata,
+      passingPercentage: identical(passingPercentage, _sentinel)
+          ? this.passingPercentage
+          : passingPercentage as double?,
     );
   }
 
@@ -79,6 +91,7 @@ class Quiz {
       'description': description,
       'questions': questions.map((Question q) => q.toJson()).toList(),
       'metadata': metadata,
+      'passing_percentage': passingPercentage,
     };
   }
 
@@ -93,7 +106,8 @@ class Quiz {
         other.title == title &&
         other.description == description &&
         listEqualsByValue(other.questions, questions) &&
-        mapEqualsByValue(other.metadata, metadata);
+        mapEqualsByValue(other.metadata, metadata) &&
+        other.passingPercentage == passingPercentage;
   }
 
   @override
@@ -108,6 +122,7 @@ class Quiz {
           return Object.hash(e.key, e.value);
         }),
       ),
+      passingPercentage,
     );
   }
 
@@ -118,7 +133,8 @@ class Quiz {
         'title: $title, '
         'description: $description, '
         'questions: $questions, '
-        'metadata: $metadata'
+        'metadata: $metadata, '
+        'passingPercentage: $passingPercentage'
         ')';
   }
 }
