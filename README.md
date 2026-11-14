@@ -19,7 +19,7 @@ attempt serialization helpers.
 
 ```yaml
 dependencies:
-  mcq_engine: ^0.1.0
+  mcq_engine: ^0.1.1
 ```
 
 ```dart
@@ -144,5 +144,5 @@ final restored = QuizAttempt.fromJson(json);
 
 ## Status
 
-This is an initial release. The package focuses on quiz engine behavior and
+Maintenance release (`0.1.1`). The package focuses on quiz engine behavior and
 does not include UI rendering widgets.

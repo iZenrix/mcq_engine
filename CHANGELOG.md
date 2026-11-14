@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Upgraded `meta` and `test` dependency constraints.
+- Removed the empty placeholder test file.
+- Verified analyze, tests, example, and publish dry-run as a maintenance baseline.
+
 ## 0.1.0
 
 - Initial release with immutable quiz models and validation.
