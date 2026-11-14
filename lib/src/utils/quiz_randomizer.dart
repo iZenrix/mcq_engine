@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import '../core/models/option_item.dart';
 import '../core/models/question.dart';
 import '../core/models/quiz.dart';
 import '../core/models/quiz_config.dart';
@@ -40,8 +39,12 @@ class QuizRandomizer {
     required Question question,
     required Random random,
   }) {
-    final List<OptionItem> options = _shuffledList(question.options, random);
-    return question.copyWith(options: options);
+    return question.copyWith(
+      options: _shuffledList(question.options, random),
+      matchTargets: question.matchTargets.isEmpty
+          ? question.matchTargets
+          : _shuffledList(question.matchTargets, random),
+    );
   }
 
   List<T> _shuffledList<T>(List<T> source, Random random) {

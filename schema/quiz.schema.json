@@ -54,7 +54,7 @@
     },
     "question": {
       "type": "object",
-      "required": ["id", "type", "text", "options", "correct_option_ids"],
+      "required": ["id", "type", "text", "options"],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -68,7 +68,10 @@
             "single_choice",
             "singleChoice",
             "multiple_choice",
-            "multipleChoice"
+            "multipleChoice",
+            "true_false",
+            "trueFalse",
+            "matching"
           ]
         },
         "text": {
@@ -78,16 +81,30 @@
         "options": {
           "type": "array",
           "minItems": 2,
-          "items": { "$ref": "#/$defs/option" }
+          "items": { "$ref": "#/$defs/option" },
+          "description": "Choice options, or left-side prompts for matching."
         },
         "correct_option_ids": {
           "type": "array",
-          "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "Required for choice/true-false questions."
+        },
+        "match_targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/option" },
+          "description": "Right-side targets for matching questions."
+        },
+        "correct_matches": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Prompt id → target id map for matching questions."
         },
         "explanation": {
           "type": "string"

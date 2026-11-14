@@ -95,6 +95,8 @@ void main() {
         QuestionType.tryParse('multipleChoice'),
         QuestionType.multipleChoice,
       );
+      expect(QuestionType.tryParse('true_false'), QuestionType.trueFalse);
+      expect(QuestionType.tryParse('matching'), QuestionType.matching);
       expect(QuestionType.tryParse('unknown'), isNull);
     });
   });

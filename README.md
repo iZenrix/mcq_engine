@@ -13,6 +13,7 @@ attempt serialization helpers.
 | Area | What you get |
 | --- | --- |
 | Parsing | JSON maps/strings and a strict Markdown authoring format |
+| Question types | `single_choice`, `multiple_choice`, `true_false`, `matching` |
 | Validation | Strict or soft validation of IDs, shape, and answer keys |
 | Scoring | Exact-match, partial-credit, and negative-marking modes |
 | Weights | Per-question `points` and quiz `passing_percentage` |
@@ -47,7 +48,7 @@ Requires Dart `^3.8.0` (Flutter **3.32+**; well-tested with Flutter 3.41/3.44).
 
 ```yaml
 dependencies:
-  mcq_engine: ^0.3.0
+  mcq_engine: ^0.4.0
 ```
 
 ```dart
@@ -108,7 +109,38 @@ Explanation: 2 + 2 equals 4.
 final quiz = const MarkdownQuizParser().parse(markdownSource);
 ```
 
-Markdown option IDs are generated from option order: `a`, `b`, `c`, and so on.
+Markdown option IDs for choice questions are generated from option order:
+`a`, `b`, `c`, and so on.
+
+### True/false
+
+```markdown
+## q_tf
+Type: true_false
+Question: Dart is null-safe by default.
+- [x] True
+- [ ] False
+```
+
+### Matching
+
+```markdown
+## q_match
+Type: matching
+Question: Match countries to capitals
+- france: France => paris: Paris
+- japan: Japan => tokyo: Tokyo
+```
+
+```dart
+session.answerMatches('q_match', {
+  'france': 'paris',
+  'japan': 'tokyo',
+});
+```
+
+Unknown question types fail explicitly during JSON/Markdown parsing instead of
+silently becoming `single_choice`.
 
 ## Validation and scoring
 

@@ -1,3 +1,4 @@
+import '../core/enums/question_type.dart';
 import '../core/enums/scoring_mode.dart';
 import '../core/enums/validation_mode.dart';
 import '../core/models/question.dart';
@@ -112,6 +113,14 @@ class QuizEvaluator {
     required UserAnswer? userAnswer,
     required ScoringMode scoringMode,
   }) {
+    if (question.type == QuestionType.matching) {
+      return _evaluateMatching(
+        question: question,
+        userAnswer: userAnswer,
+        scoringMode: scoringMode,
+      );
+    }
+
     final Set<String> selected =
         userAnswer?.selectedOptionIds ?? const <String>{};
     final bool isAnswered = selected.isNotEmpty;
@@ -158,6 +167,73 @@ class QuizEvaluator {
           isAnswered: isAnswered,
           selectedOptionIds: selected,
           correctOptionIds: question.correctOptionIds,
+          score: score,
+          maxScore: points,
+        );
+    }
+  }
+
+  QuestionResult _evaluateMatching({
+    required Question question,
+    required UserAnswer? userAnswer,
+    required ScoringMode scoringMode,
+  }) {
+    final Map<String, String> selected =
+        userAnswer?.matchedOptionIds ?? const <String, String>{};
+    final Map<String, String> correct = question.correctMatches;
+    final bool isAnswered = selected.isNotEmpty;
+    final double points = question.points;
+    final Set<String> selectedEncoded = _encodeMatches(selected);
+    final Set<String> correctEncoded = _encodeMatches(correct);
+
+    final int pairCount = correct.isEmpty ? 0 : correct.length;
+    int matchedPairs = 0;
+    for (final MapEntry<String, String> entry in correct.entries) {
+      if (selected[entry.key] == entry.value) {
+        matchedPairs++;
+      }
+    }
+
+    final bool isCorrect =
+        isAnswered && setEqualsByValue(selectedEncoded, correctEncoded);
+
+    switch (scoringMode) {
+      case ScoringMode.exactMatch:
+        return QuestionResult(
+          questionId: question.id,
+          isCorrect: isCorrect,
+          isAnswered: isAnswered,
+          selectedOptionIds: selectedEncoded,
+          correctOptionIds: correctEncoded,
+          score: isCorrect ? points : 0,
+          maxScore: points,
+        );
+
+      case ScoringMode.partialCredit:
+        final double ratio = !isAnswered || pairCount == 0
+            ? 0
+            : matchedPairs / pairCount;
+        return QuestionResult(
+          questionId: question.id,
+          isCorrect: isCorrect,
+          isAnswered: isAnswered,
+          selectedOptionIds: selectedEncoded,
+          correctOptionIds: correctEncoded,
+          score: ratio * points,
+          maxScore: points,
+        );
+
+      case ScoringMode.negativeMarking:
+        double score = 0;
+        if (isAnswered) {
+          score = isCorrect ? points : -points;
+        }
+        return QuestionResult(
+          questionId: question.id,
+          isCorrect: isCorrect,
+          isAnswered: isAnswered,
+          selectedOptionIds: selectedEncoded,
+          correctOptionIds: correctEncoded,
           score: score,
           maxScore: points,
         );
@@ -216,6 +292,12 @@ class QuizEvaluator {
       score: rawScore * points,
       maxScore: points,
     );
+  }
+
+  Set<String> _encodeMatches(Map<String, String> matches) {
+    return matches.entries
+        .map((MapEntry<String, String> e) => '${e.key}=>${e.value}')
+        .toSet();
   }
 
   double _percentage(double totalScore, double maxScore) {

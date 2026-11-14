@@ -85,10 +85,17 @@ class QuizAttemptSession {
     _attempt = _attempt.copyWith(answers: _answersByQuestionId.values.toList());
   }
 
-  /// Convenience wrapper around [answer].
+  /// Convenience wrapper around [answer] for choice questions.
   void answerQuestion(String questionId, Set<String> selectedOptionIds) {
     answer(
       UserAnswer(questionId: questionId, selectedOptionIds: selectedOptionIds),
+    );
+  }
+
+  /// Convenience wrapper around [answer] for matching questions.
+  void answerMatches(String questionId, Map<String, String> matchedOptionIds) {
+    answer(
+      UserAnswer(questionId: questionId, matchedOptionIds: matchedOptionIds),
     );
   }
 

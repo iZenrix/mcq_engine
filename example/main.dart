@@ -37,6 +37,11 @@ Future<void> main() async {
   final List<UserAnswer> answers = <UserAnswer>[
     UserAnswer(questionId: 'q1', selectedOptionIds: <String>{'b'}),
     UserAnswer(questionId: 'q2', selectedOptionIds: <String>{'b', 'c'}),
+    UserAnswer(questionId: 'q3', selectedOptionIds: <String>{'t'}),
+    UserAnswer(
+      questionId: 'q4',
+      matchedOptionIds: <String, String>{'add': 'four', 'mul': 'six'},
+    ),
   ];
 
   final EvaluationResult result = const QuizEvaluator().evaluate(

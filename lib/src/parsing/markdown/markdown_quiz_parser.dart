@@ -134,7 +134,9 @@ class MarkdownQuizParser {
     String? explanation;
     double points = 1;
     final List<OptionItem> options = <OptionItem>[];
+    final List<OptionItem> matchTargets = <OptionItem>[];
     final Set<String> correctOptionIds = <String>{};
+    final Map<String, String> correctMatches = <String, String>{};
 
     int optionIndex = 0;
     int index = startIndex + 1;
@@ -199,6 +201,15 @@ class MarkdownQuizParser {
         continue;
       }
 
+      final _ParsedMatch? parsedMatch = _tryParseMatchLine(line);
+      if (parsedMatch != null) {
+        options.add(parsedMatch.prompt);
+        matchTargets.add(parsedMatch.target);
+        correctMatches[parsedMatch.prompt.id] = parsedMatch.target.id;
+        index++;
+        continue;
+      }
+
       throw QuizFormatException(
         message: 'Unexpected line inside question block "$questionId": "$line"',
         questionId: questionId,
@@ -213,6 +224,8 @@ class MarkdownQuizParser {
       correctOptionIds: correctOptionIds,
       explanation: explanation,
       points: points,
+      matchTargets: matchTargets,
+      correctMatches: correctMatches,
     );
 
     return _QuestionBlockResult(question: question, nextIndex: index);
@@ -242,11 +255,33 @@ class MarkdownQuizParser {
     );
   }
 
+  _ParsedMatch? _tryParseMatchLine(String line) {
+    final RegExp expression = RegExp(r'^- ([^:]+): (.+?) => ([^:]+): (.+)$');
+    final RegExpMatch? match = expression.firstMatch(line);
+    if (match == null) {
+      return null;
+    }
+
+    return _ParsedMatch(
+      prompt: OptionItem(
+        id: match.group(1)!.trim(),
+        text: match.group(2)!.trim(),
+      ),
+      target: OptionItem(
+        id: match.group(3)!.trim(),
+        text: match.group(4)!.trim(),
+      ),
+    );
+  }
+
   QuestionType _parseQuestionType(String? rawType, String questionId) {
     final QuestionType? parsed = QuestionType.tryParse(rawType ?? '');
     if (parsed == null) {
       throw QuizFormatException(
-        message: 'Invalid or missing question type: "$rawType".',
+        message:
+            'Invalid or missing question type: "$rawType". '
+            'Expected one of: single_choice, multiple_choice, '
+            'true_false, matching.',
         questionId: questionId,
       );
     }
@@ -266,4 +301,11 @@ class _ParsedOption {
 
   final OptionItem option;
   final bool isCorrect;
+}
+
+class _ParsedMatch {
+  const _ParsedMatch({required this.prompt, required this.target});
+
+  final OptionItem prompt;
+  final OptionItem target;
 }

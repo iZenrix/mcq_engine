@@ -31,7 +31,13 @@ class AttemptSerializer {
     final Map<String, List<String>> result = <String, List<String>>{};
 
     for (final answer in attempt.answers) {
-      result[answer.questionId] = answer.selectedOptionIds.toList();
+      if (answer.selectedOptionIds.isNotEmpty) {
+        result[answer.questionId] = answer.selectedOptionIds.toList();
+      } else {
+        result[answer.questionId] = answer.matchedOptionIds.entries
+            .map((MapEntry<String, String> e) => '${e.key}=>${e.value}')
+            .toList();
+      }
     }
 
     return result;

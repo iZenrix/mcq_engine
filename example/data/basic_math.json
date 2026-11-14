@@ -34,6 +34,35 @@
       ],
       "correct_option_ids": ["b", "c"],
       "explanation": "2 and 4 are even."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "text": "2 is a prime number.",
+      "points": 1,
+      "options": [
+        { "id": "t", "text": "True" },
+        { "id": "f", "text": "False" }
+      ],
+      "correct_option_ids": ["t"]
+    },
+    {
+      "id": "q4",
+      "type": "matching",
+      "text": "Match the operations",
+      "points": 2,
+      "options": [
+        { "id": "add", "text": "2 + 2" },
+        { "id": "mul", "text": "2 x 3" }
+      ],
+      "match_targets": [
+        { "id": "four", "text": "4" },
+        { "id": "six", "text": "6" }
+      ],
+      "correct_matches": {
+        "add": "four",
+        "mul": "six"
+      }
     }
   ]
 }

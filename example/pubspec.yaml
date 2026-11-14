@@ -1,7 +1,7 @@
 name: mcq_engine_example
 description: Example app demonstrating mcq_engine parse → validate → evaluate.
 publish_to: none
-version: 0.3.0
+version: 0.4.0
 
 environment:
   sdk: ^3.8.0

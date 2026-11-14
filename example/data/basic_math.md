@@ -22,3 +22,16 @@ Points: 2
 - [x] 4
 - [ ] 7
 Explanation: 2 and 4 are even.
+
+## q3
+Type: true_false
+Question: 2 is a prime number.
+- [x] True
+- [ ] False
+
+## q4
+Type: matching
+Question: Match the operations
+Points: 2
+- add: 2 + 2 => four: 4
+- mul: 2 x 3 => six: 6
