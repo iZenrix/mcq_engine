@@ -48,7 +48,7 @@ Requires Dart `^3.8.0` (Flutter **3.32+**; well-tested with Flutter 3.41/3.44).
 
 ```yaml
 dependencies:
-  mcq_engine: ^0.4.0
+  mcq_engine: ^1.0.0
 ```
 
 ```dart
@@ -242,15 +242,28 @@ final restored = QuizAttempt.fromJson(json);
 
 ## Examples and schema
 
-- Runnable demo: [`example/`](example/)
+- Flutter UI demo: [`example/`](example/)
 - Sample quiz files: [`example/data/`](example/data/)
 - JSON Schema for tooling/editors: [`schema/quiz.schema.json`](schema/quiz.schema.json)
 
 ```bash
-dart run example/main.dart
+cd example
+flutter pub get
+flutter run -d macos
 ```
 
-## Status
+The package remains headless. The Flutter app is only an advanced consumer
+demo for `QuizAttemptSession` and all question types.
 
-Headless quiz engine only — no UI rendering widgets. See
-[`CHANGELOG.md`](CHANGELOG.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+## Stability
+
+`mcq_engine` **1.x** is a stable public API:
+
+- Additive features may appear in `1.y.0` releases
+- Breaking changes require a new major version
+- Unknown question types fail explicitly during parse
+- Prefer `ValidationMode` on parsers/evaluator; legacy boolean flags remain
+
+Core package is headless (no widgets in `lib/`). See the Flutter `example/`
+app for a UI reference. More in [`CHANGELOG.md`](CHANGELOG.md) and
+[`CONTRIBUTING.md`](CONTRIBUTING.md).

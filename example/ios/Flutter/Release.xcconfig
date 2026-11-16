@@ -1,0 +1,6 @@
+#include "Generated.xcconfig"
+
+// Xcode 27's lipo -verify_arch rejects multi-arch checks that Flutter uses
+// when thinning the simulator Flutter.framework. Apple Silicon sims need arm64 only.
+ARCHS[sdk=iphonesimulator*] = arm64
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64

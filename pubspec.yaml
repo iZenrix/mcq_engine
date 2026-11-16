@@ -1,6 +1,6 @@
 name: mcq_engine
 description: "A reusable Dart package for parsing, validating, evaluating, randomizing, and serializing multiple choice quizzes from JSON or Markdown."
-version: 0.4.0
+version: 1.0.0
 homepage: https://fajrul-falah.vercel.app/
 repository: https://github.com/iZenrix/mcq_engine
 issue_tracker: https://github.com/iZenrix/mcq_engine/issues

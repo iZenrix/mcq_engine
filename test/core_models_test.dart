@@ -103,6 +103,12 @@ void main() {
 
   group('QuizAttemptStatus', () {
     test('parse maps known values and defaults unknowns to draft', () {
+      expect(QuizAttemptStatus.tryParse('draft'), QuizAttemptStatus.draft);
+      expect(
+        QuizAttemptStatus.tryParse('submitted'),
+        QuizAttemptStatus.submitted,
+      );
+      expect(QuizAttemptStatus.tryParse('other'), isNull);
       expect(QuizAttemptStatus.parse('draft'), QuizAttemptStatus.draft);
       expect(QuizAttemptStatus.parse('submitted'), QuizAttemptStatus.submitted);
       expect(QuizAttemptStatus.parse('other'), QuizAttemptStatus.draft);

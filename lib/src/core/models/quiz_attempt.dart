@@ -162,11 +162,19 @@ enum QuizAttemptStatus {
 
   /// Parses a wire-format status name.
   ///
-  /// Unknown values fall back to [draft].
-  static QuizAttemptStatus parse(String value) => switch (value.trim()) {
+  /// Returns `null` when [value] is unrecognized.
+  static QuizAttemptStatus? tryParse(String value) => switch (value.trim()) {
+    'draft' => QuizAttemptStatus.draft,
     'submitted' => QuizAttemptStatus.submitted,
-    _ => QuizAttemptStatus.draft,
+    _ => null,
   };
+
+  /// Parses a wire-format status name.
+  ///
+  /// Unknown values fall back to [draft] for forward-compatible deserialization
+  /// of older or newer payloads.
+  static QuizAttemptStatus parse(String value) =>
+      tryParse(value) ?? QuizAttemptStatus.draft;
 }
 
 const Object _sentinel = Object();

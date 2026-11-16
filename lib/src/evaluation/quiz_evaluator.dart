@@ -13,11 +13,14 @@ import 'question_result.dart';
 /// Evaluates user answers against a quiz.
 class QuizEvaluator {
   /// Creates a new [QuizEvaluator].
+  ///
+  /// Prefer [validationMode]. Set [validateQuizBeforeEvaluation] to `false` to
+  /// skip validation entirely (equivalent to [ValidationMode.none]).
   const QuizEvaluator({
     this.validator = const QuizValidator(),
     this.validationMode = ValidationMode.strict,
-    bool validateQuizBeforeEvaluation = true,
-  }) : _validateQuizBeforeEvaluation = validateQuizBeforeEvaluation;
+    this.validateQuizBeforeEvaluation = true,
+  });
 
   /// Validator used before evaluation.
   final QuizValidator validator;
@@ -25,7 +28,10 @@ class QuizEvaluator {
   /// How quiz validation should be applied before scoring.
   final ValidationMode validationMode;
 
-  final bool _validateQuizBeforeEvaluation;
+  /// Whether validation runs before scoring.
+  ///
+  /// When `false`, [validationMode] is ignored and validation is skipped.
+  final bool validateQuizBeforeEvaluation;
 
   /// Evaluates [answers] against the given [quiz].
   ///
@@ -37,7 +43,7 @@ class QuizEvaluator {
     double? passingPercentage,
   }) {
     final List<QuizValidationIssue> validationIssues = <QuizValidationIssue>[];
-    final ValidationMode effectiveMode = _validateQuizBeforeEvaluation
+    final ValidationMode effectiveMode = validateQuizBeforeEvaluation
         ? validationMode
         : ValidationMode.none;
 

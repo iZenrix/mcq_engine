@@ -56,7 +56,7 @@ jobs:
         run: dart run coverage:test_with_coverage
 
       - name: Enforce coverage floor
-        run: dart run tool/check_coverage.dart --min 50
+        run: dart run tool/check_coverage.dart --min 55
 
       - name: Upload lcov artifact
         uses: actions/upload-artifact@v4

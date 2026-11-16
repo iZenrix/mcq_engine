@@ -1,25 +1,35 @@
-# mcq_engine example
+# mcq_engine Flutter example
 
-Demonstrates the headless quiz workflow:
+Interactive demo consumer for `package:mcq_engine`.
 
-1. Parse JSON and Markdown quiz files
-2. Randomize with a deterministic seed
-3. Evaluate answers
-4. Build an attempt summary
+## What it shows
+
+1. Load JSON or Markdown quiz fixtures
+2. Start a `QuizAttemptSession` with shuffle + scoring mode
+3. Answer every question type in a simple UI:
+   - single choice / true-false
+   - multiple choice
+   - matching
+4. Finish and review auto-scored results
+
+The package itself stays headless. This app is only an example UI layer.
 
 ## Run
 
 From the package root:
 
 ```bash
-dart run example/main.dart
+cd example
+flutter pub get
+flutter run -d macos
+# or: flutter run -d chrome
 ```
 
-Or from this folder:
+## Fixtures
 
-```bash
-dart pub get
-dart run main.dart
-```
+Quiz content lives in `data/`:
 
-Sample quiz files live in `data/`.
+- `basic_math.json`
+- `basic_math.md`
+
+Those same files are also used by the package golden tests.

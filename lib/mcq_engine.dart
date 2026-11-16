@@ -1,3 +1,15 @@
+/// Headless Dart quiz engine for parsing, validating, evaluating, and
+/// randomizing multiple-choice workflows from JSON or Markdown.
+///
+/// Typical flow:
+///
+/// 1. Parse with [JsonQuizParser] or [MarkdownQuizParser]
+/// 2. Optionally validate with [QuizValidator]
+/// 3. Evaluate with [QuizEvaluator] or drive a [QuizAttemptSession]
+///
+/// This package does not include UI widgets.
+library;
+
 export 'src/core/enums/question_type.dart';
 export 'src/core/enums/scoring_mode.dart';
 export 'src/core/enums/validation_mode.dart';

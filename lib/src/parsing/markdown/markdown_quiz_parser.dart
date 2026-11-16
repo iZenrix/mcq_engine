@@ -1,4 +1,5 @@
 import '../../core/enums/question_type.dart';
+import '../../core/enums/validation_mode.dart';
 import '../../core/errors/quiz_format_exception.dart';
 import '../../core/models/option_item.dart';
 import '../../core/models/question.dart';
@@ -8,15 +9,24 @@ import '../../core/validators/quiz_validator.dart';
 /// Parses quiz data from a strict markdown-based authoring format.
 class MarkdownQuizParser {
   /// Creates a new [MarkdownQuizParser].
+  ///
+  /// Prefer [validationMode]. Set [validateAfterParsing] to `false` to skip
+  /// validation entirely (equivalent to [ValidationMode.none]).
   const MarkdownQuizParser({
     this.validator = const QuizValidator(),
+    this.validationMode = ValidationMode.strict,
     this.validateAfterParsing = true,
   });
 
   /// Validator used after parsing.
   final QuizValidator validator;
 
-  /// Whether parsed quizzes should be validated automatically.
+  /// How structural validation is applied after a successful parse.
+  final ValidationMode validationMode;
+
+  /// Whether validation runs after parsing.
+  ///
+  /// When `false`, [validationMode] is ignored and validation is skipped.
   final bool validateAfterParsing;
 
   /// Parses a quiz from markdown content.
@@ -111,9 +121,7 @@ class MarkdownQuizParser {
         passingPercentage: passingPercentage,
       );
 
-      if (validateAfterParsing) {
-        validator.validateOrThrow(quiz);
-      }
+      _applyValidation(quiz);
 
       return quiz;
     } on QuizFormatException {
@@ -286,6 +294,21 @@ class MarkdownQuizParser {
       );
     }
     return parsed;
+  }
+
+  void _applyValidation(Quiz quiz) {
+    final ValidationMode effectiveMode = validateAfterParsing
+        ? validationMode
+        : ValidationMode.none;
+
+    switch (effectiveMode) {
+      case ValidationMode.strict:
+        validator.validateOrThrow(quiz);
+      case ValidationMode.soft:
+        validator.validate(quiz);
+      case ValidationMode.none:
+        break;
+    }
   }
 }
 

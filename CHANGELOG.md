@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-14
+
+### Added
+- Stable `1.0.0` API freeze with documented semantic-versioning policy.
+- `ValidationMode` support on JSON and Markdown parsers.
+- `QuizAttemptStatus.tryParse`.
+- Golden fixture tests against `example/data`.
+- Performance smoke test for 1000-question randomize + evaluate.
+- Package library documentation overview.
+- Advanced Flutter `example/` app with interactive quiz UI for all question types.
+
+### Changed
+- Raised CI coverage floor from 50% to 55%.
+- JSON object parsing accepts broader `Map` payloads and normalizes keys.
+
 ## [0.4.0] - 2026-11-14
 
 ### Added
@@ -70,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deterministic quiz randomization helpers.
 - Quiz attempt serialization models and helpers.
 
+[1.0.0]: https://github.com/iZenrix/mcq_engine/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/iZenrix/mcq_engine/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iZenrix/mcq_engine/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iZenrix/mcq_engine/compare/v0.1.1...v0.2.0
